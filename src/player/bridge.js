@@ -96,6 +96,11 @@ export function installPlayerBridge(ctx) {
   // axis, nearest hit by angle to the axis first, then by distance. Payload and reach are
   // the arm's own. This only ranks candidates; the grab itself happens after the arm has
   // swung over.
+  // Rays out to 2.5 m so the arm can report a range to the nearest liftable thing on the axis,
+  // not just whether something is already within reach; it only ever takes something inside
+  // its 0.8 m working envelope.
+  const GRAB_REACH = 0.8;
+  const GRAB_SENSE = 2.5;
   function grabCandidates() {
     const head = robot.getHeadPosition(new THREE.Vector3());
     const cam = robot.cameras.front;
@@ -110,7 +115,7 @@ export function installPlayerBridge(ctx) {
         const a = (dy * Math.PI) / 180;
         const b = (dp * Math.PI) / 180;
         dir.copy(fwd).addScaledVector(right, Math.tan(a)).addScaledVector(up, Math.tan(b)).normalize();
-        const hit = physics.castRay(head, dir, 0.8, robot);
+        const hit = physics.castRay(head, dir, GRAB_SENSE, robot);
         if (!hit) continue;
         const o = hit.obj;
         if (o.isStatic || o.mass > robot.arm.maxLiftKg || o.grabbable === false) continue;
@@ -123,7 +128,7 @@ export function installPlayerBridge(ctx) {
     for (const { hit } of hits) {
       if (seen.has(hit.obj)) continue;
       seen.add(hit.obj);
-      out.push(hit.obj);
+      out.push({ obj: hit.obj, distance: hit.distance });
     }
     return out;
   }
@@ -131,16 +136,22 @@ export function installPlayerBridge(ctx) {
   async function doGrab() {
     const cands = grabCandidates();
     if (!cands.length) return { ok: false, type: 'grab', reason: 'nothing_in_reach', nearest_m: null };
+    const nearest = +Math.min(...cands.map((c) => c.distance)).toFixed(2);
     let first = true;
-    for (const obj of cands) {
+    let tried = 0;
+    for (const { obj, distance } of cands) {
+      if (distance > GRAB_REACH) continue;
       const t = obj.body.translation();
-      if (!robot.canReach(new THREE.Vector3(t.x, t.y, t.z))) { first = false; continue; }
+      if (!robot.canReach(new THREE.Vector3(t.x, t.y, t.z))) continue;
       await reachFor(obj, first ? 520 : 180);
       first = false;
+      tried++;
       const res = robot.grab(obj);
       if (res && res.ok) return { ok: true, type: 'grab', mass_kg: +obj.mass.toFixed(3), grabbed: true };
     }
-    return { ok: false, type: 'grab', reason: 'out_of_reach' };
+    return tried
+      ? { ok: false, type: 'grab', reason: 'out_of_reach', nearest_m: nearest }
+      : { ok: false, type: 'grab', reason: 'nothing_in_reach', nearest_m: nearest };
   }
 
   // Swing the arm to the object over a few frames before the joint closes: grab() snaps the
