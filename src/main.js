@@ -30,6 +30,7 @@ const state = {
   drawCalls: 0,
   triangles: 0,
   debug: new URLSearchParams(location.search).has('debug'),
+  cinemaThird: false, // recording only: show the robot from outside while the arm works
   lastPush: 0,
   pointer: { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false },
   touch: {
@@ -429,11 +430,14 @@ async function init() {
 
     let ndcX = 0;
     let ndcY = 0;
-    if (rig.mode !== 'first') {
+    if (rig.mode !== 'first' && !state.cinemaThird) {
       ndcX = (state.pointer.x / window.innerWidth) * 2 - 1;
       ndcY = -(state.pointer.y / window.innerHeight) * 2 + 1;
     }
-    const rayHit = physics.castRayFromCamera(camera, ndcX, ndcY, 14, robotExclude());
+    // In first person, and in the recording's arm close-up, the aim is the front camera's axis:
+    // the body keeps its heading and the arm reaches where the robot is looking.
+    const aimCam = rig.mode === 'first' || state.cinemaThird ? robot.cameras.front : camera;
+    const rayHit = physics.castRayFromCamera(aimCam, ndcX, ndcY, 14, robotExclude());
     const hover = rayHit && !rayHit.obj.isStatic ? rayHit.obj : null;
 
     let aim;
@@ -452,7 +456,7 @@ async function init() {
 
     robot.update(dt, {
       move: [move.x, move.z],
-      lookYaw: fp ? rig.state.fpTarget : null,
+      lookYaw: fp ? rig.state.fpTarget : state.cinemaThird ? robot.yaw : null,
       lookPitch: fp ? rig.state.fpPitch : 0,
       aim,
       boost,

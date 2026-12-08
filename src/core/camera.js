@@ -21,6 +21,7 @@ export function createCameraRig(camera, physics) {
   };
 
   const _dir = new THREE.Vector3();
+  const _eye = new THREE.Vector3();
   const _right = new THREE.Vector3();
   const _tmp = new THREE.Vector3();
   const _los = new THREE.Vector3();
@@ -120,7 +121,21 @@ export function createCameraRig(camera, physics) {
     if (state.mode === 'first') {
       state.fpYaw = yaw;
       _dir.set(-Math.sin(yaw), 0, -Math.cos(yaw));
-      camera.position.set(rp.x + _dir.x * 0.14, rp.y + 0.30, rp.z + _dir.z * 0.14);
+      // The eye sits 0.14 m in front of the mast. When the robot is nose-first against a
+      // sofa or a wall, that point is inside the furniture and the view fills with the
+      // inside of a surface; pull the eye back to the first thing in the way.
+      let eye = 0.14;
+      if (physics) {
+        const hit = physics.castRay(
+          _eye.set(rp.x, rp.y + 0.30, rp.z),
+          _dir,
+          0.17,
+          robot,
+          { filterObj: (o) => o.isStatic || (o.tags && o.tags.includes('furniture')) }
+        );
+        if (hit) eye = Math.max(0, hit.distance - 0.03);
+      }
+      camera.position.set(rp.x + _dir.x * eye, rp.y + 0.30, rp.z + _dir.z * eye);
       const e = new THREE.Euler(state.fpPitch, yaw, 0, 'YXZ');
       camera.quaternion.setFromEuler(e);
       camera.fov = 62;

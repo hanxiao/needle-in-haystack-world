@@ -495,6 +495,38 @@ export function installPlayerBridge(ctx) {
       return { name: o.name, mass: o.mass, static: o.isStatic, pos: [t.x, t.y, t.z], room: o.room };
     },
     cinema: setCinema,
+    // One episode: robot on a spawn pose, clutter back where it started, camera back to the eye.
+    resetEpisode(ep = {}) {
+      if (robot.arm.held) robot.release();
+      physics.resetDynamic();
+      const x = Number.isFinite(ep.x) ? ep.x : -3.6;
+      const z = Number.isFinite(ep.z) ? ep.z : -1.2;
+      const yaw = Number.isFinite(ep.yaw) ? ep.yaw : -Math.PI / 2;
+      robot.setPose([x, 0, z], yaw);
+      rig.setMode('first');
+      rig.state.yaw = yaw;
+      rig.state.fpTarget = yaw;
+      rig.state.initialized = false;
+      setTilt(Number.isFinite(ep.tilt) ? ep.tilt : -0.35);
+      state.cinemaThird = false;
+      window.__APP__?.trail?.clear();
+      return { x, z, yaw };
+    },
+    view(mode) {
+      // Recording direction: first person for driving, third person for arm work.
+      if (mode === 'third') {
+        rig.setMode('third');
+        rig.state.yaw = robot.yaw + 0.9;
+        rig.state.pitch = 0.26;
+        rig.state.dist = 1.35;
+        rig.state.initialized = false;
+        state.cinemaThird = true;
+      } else {
+        rig.setMode('first');
+        rig.state.fpTarget = robot.yaw;
+        state.cinemaThird = false;
+      }
+    },
     look(pitch, dist) {
       rig.state.fpPitch = pitch;
       if (Number.isFinite(dist)) rig.state.dist = dist;
