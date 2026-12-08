@@ -94,8 +94,9 @@ export function installPlayerBridge(ctx) {
 
   // The arm reaches for what the front camera is aimed at: a fine ray grid around its
   // axis, nearest hit by angle to the axis first, then by distance. Payload and reach are
-  // the arm's own.
-  function findGrab() {
+  // the arm's own. This only ranks candidates; the grab itself happens after the arm has
+  // swung over.
+  function grabCandidates() {
     const head = robot.getHeadPosition(new THREE.Vector3());
     const cam = robot.cameras.front;
     cam.updateMatrixWorld(true);
@@ -118,13 +119,41 @@ export function installPlayerBridge(ctx) {
     }
     hits.sort((a, b) => a.angle - b.angle);
     const seen = new Set();
+    const out = [];
     for (const { hit } of hits) {
       if (seen.has(hit.obj)) continue;
       seen.add(hit.obj);
-      const res = robot.grab(hit.obj);
-      if (res && res.ok) return { ok: true, obj: hit.obj, res };
+      out.push(hit.obj);
     }
-    return { ok: false, nearest: hits.length ? +hits[0].hit.distance.toFixed(2) : null };
+    return out;
+  }
+
+  async function doGrab() {
+    const cands = grabCandidates();
+    if (!cands.length) return { ok: false, type: 'grab', reason: 'nothing_in_reach', nearest_m: null };
+    let first = true;
+    for (const obj of cands) {
+      const t = obj.body.translation();
+      if (!robot.canReach(new THREE.Vector3(t.x, t.y, t.z))) { first = false; continue; }
+      await reachFor(obj, first ? 520 : 180);
+      first = false;
+      const res = robot.grab(obj);
+      if (res && res.ok) return { ok: true, type: 'grab', mass_kg: +obj.mass.toFixed(3), grabbed: true };
+    }
+    return { ok: false, type: 'grab', reason: 'out_of_reach' };
+  }
+
+  // Swing the arm to the object over a few frames before the joint closes: grab() snaps the
+  // gripper onto the target, so without this the arm teleports and the recording has nothing
+  // to show. The aim drives the IK every frame in robot.update.
+  async function reachFor(obj, ms = 520) {
+    const t = obj.body.translation();
+    const c = new THREE.Vector3(t.x, t.y, t.z);
+    const t0 = performance.now();
+    while (performance.now() - t0 < ms) {
+      state.forcedAim = c.clone();
+      await nextFrame();
+    }
   }
 
   async function act(cmd) {
@@ -158,9 +187,7 @@ export function installPlayerBridge(ctx) {
       }
       out = { ok: true, type, tilt_deg: target };
     } else if (type === 'grab') {
-      const r = findGrab();
-      if (r.ok) out = { ok: true, type, mass_kg: +r.obj.mass.toFixed(3), grabbed: true };
-      else out = { ok: false, type, reason: 'nothing_in_reach', nearest_m: r.nearest };
+      out = await doGrab();
     } else if (type === 'release' || type === 'drop') {
       if (robot.arm.held) {
         robot.release();
@@ -296,16 +323,16 @@ export function installPlayerBridge(ctx) {
     h: 1080,
     // First-person pane: the game renders at window size, the pane crops around the camera axis
     // so the reticle sits at the pane's centre rather than under the right-hand column.
-    fp: { x: 0, y: 0, w: 1120, h: 1080 },
-    col: { x: 1120, y: 0, w: 388, h: 1080 },
-    think: { x: 1508, y: 0, w: 412, h: 1080 },
-    god: { x: 1132, y: 52, w: 364, h: 255 },
+    fp: { x: 0, y: 0, w: 1440, h: 1080 },
+    col: { x: 1440, y: 0, w: 480, h: 1080 },
+    god: { x: 1456, y: 44, w: 448, h: 320 },
     feeds: [
-      { key: 'front', x: 1132, y: 352, w: 180, h: 135 },
-      { key: 'right', x: 1316, y: 352, w: 180, h: 135 },
-      { key: 'left', x: 1132, y: 489, w: 180, h: 135 },
-      { key: 'back', x: 1316, y: 489, w: 180, h: 135 },
+      { key: 'front', x: 1456, y: 396, w: 204, h: 153 },
+      { key: 'right', x: 1664, y: 396, w: 204, h: 153 },
+      { key: 'left', x: 1456, y: 553, w: 204, h: 153 },
+      { key: 'back', x: 1664, y: 553, w: 204, h: 153 },
     ],
+    stream: { x: 1456, y: 742, w: 448, h: 314 },
   };
 
   const cinema = document.createElement('canvas');
@@ -368,25 +395,20 @@ export function installPlayerBridge(ctx) {
     cg.fillRect(0, 0, CINEMA.fp.w, 190);
     cg.restore();
 
-    // reticle where the head camera looks
+    // reticle: where the arm's reach is aimed, drawn faintly since the camera is a chase cam
     const rx = CINEMA.fp.w / 2;
     const ry = CINEMA.h / 2;
-    cg.strokeStyle = 'rgba(255,255,255,0.55)';
-    cg.lineWidth = 1.5;
+    cg.strokeStyle = 'rgba(255,255,255,0.18)';
+    cg.lineWidth = 1;
     cg.beginPath();
-    cg.arc(rx, ry, 13, 0, Math.PI * 2);
-    cg.moveTo(rx - 22, ry); cg.lineTo(rx - 8, ry);
-    cg.moveTo(rx + 8, ry); cg.lineTo(rx + 22, ry);
-    cg.moveTo(rx, ry - 22); cg.lineTo(rx, ry - 8);
-    cg.moveTo(rx, ry + 8); cg.lineTo(rx, ry + 22);
+    cg.arc(rx, ry, 3, 0, Math.PI * 2);
     cg.stroke();
 
     // columns
     cg.fillStyle = '#0b0c0e';
-    cg.fillRect(CINEMA.col.x, 0, CINEMA.col.w + CINEMA.think.w, CINEMA.h);
+    cg.fillRect(CINEMA.col.x, 0, CINEMA.col.w, CINEMA.h);
     cg.fillStyle = 'rgba(255,255,255,0.07)';
     cg.fillRect(CINEMA.col.x, 0, 1, CINEMA.h);
-    cg.fillRect(CINEMA.think.x, 0, 1, CINEMA.h);
 
     // god view
     const g = CINEMA.god;
@@ -410,40 +432,8 @@ export function installPlayerBridge(ctx) {
     // labels
     cg.font = `600 12px ${MONO}`;
     cg.fillStyle = 'rgba(255,255,255,0.5)';
-    cg.fillText('GOD VIEW · FULL APARTMENT', g.x + 2, g.y - 16);
-    cg.fillText('ROBOT CAMERAS · 120° EACH', CINEMA.feeds[0].x + 2, CINEMA.feeds[0].y - 14);
-
-    // telemetry under the feeds
-    const tx = CINEMA.col.x + 14;
-    let ty = 668;
-    cg.font = `600 12px ${MONO}`;
-    cg.fillStyle = 'rgba(255,255,255,0.4)';
-    cg.fillText('TELEMETRY', tx, ty - 18);
-    const rows = caption.telemetry || [];
-    for (const [k, v] of rows) {
-      cg.font = `500 12px ${MONO}`;
-      cg.fillStyle = 'rgba(255,255,255,0.42)';
-      cg.fillText(k, tx, ty);
-      cg.font = `600 16px ${MONO}`;
-      cg.fillStyle = 'rgba(255,255,255,0.88)';
-      cg.fillText(String(v), tx + 96, ty);
-      ty += 30;
-    }
-    // trail legend
-    ty += 10;
-    cg.font = `500 12px ${MONO}`;
-    cg.fillStyle = 'rgba(255,255,255,0.42)';
-    cg.fillText('TRAIL', tx, ty);
-    const bar = cg.createLinearGradient(tx + 96, 0, tx + 260, 0);
-    bar.addColorStop(0, '#00e5ff');
-    bar.addColorStop(0.5, '#ffd166');
-    bar.addColorStop(1, '#ff3d81');
-    cg.fillStyle = bar;
-    cg.fillRect(tx + 96, ty - 7, 164, 6);
-    cg.font = `500 12px ${MONO}`;
-    cg.fillStyle = 'rgba(255,255,255,0.35)';
-    cg.fillText('slow', tx + 96, ty + 18);
-    cg.fillText('fast', tx + 232, ty + 18);
+    cg.fillText('GOD VIEW · FULL APARTMENT', g.x + 2, g.y - 14);
+    cg.fillText('ROBOT CAMERAS · 120° EACH', CINEMA.feeds[0].x + 2, CINEMA.feeds[0].y - 12);
 
     drawThinking();
 
@@ -479,86 +469,87 @@ export function installPlayerBridge(ctx) {
   function dpr() { return Math.min(window.devicePixelRatio || 1, 2); }
 
   // ---------------------------------------------------------------- thinking trace
-  // The trace arrives whole from the model; it is revealed at a reading pace so the panel
-  // streams instead of popping, and it scrolls up as it grows.
-  const traces = [];
-  function pushTrace(step, text) {
-    if (!text) return;
-    traces.push({ step, text: String(text).replace(/\s+/g, ' ').trim(), at: performance.now() });
-    while (traces.length > 3) traces.shift();
-  }
+  // One turn at a time: the trace is wrapped once when it arrives, then revealed at a reading
+  // pace so the panel streams instead of popping. Nothing from earlier turns is kept.
+  let trace = null; // { step, lines: [{text, start}], at, chars }
 
-  function wrapText(text, maxW, font) {
+  function wrapLines(text, maxW, font) {
     cg.font = font;
     const out = [];
-    for (const para of String(text).split('\n')) {
-      let line = '';
-      for (const word of para.split(' ')) {
-        const t = line ? `${line} ${word}` : word;
-        if (cg.measureText(t).width > maxW && line) {
-          out.push(line);
-          line = word;
-        } else {
-          line = t;
-        }
+    let line = '';
+    let start = 0;
+    let at = 0;
+    for (const word of String(text).split(' ')) {
+      const next = line ? `${line} ${word}` : word;
+      if (cg.measureText(next).width > maxW && line) {
+        out.push({ text: line, start });
+        start = at;
+        line = word;
+      } else {
+        line = next;
       }
-      out.push(line);
+      at += word.length + 1;
     }
+    if (line) out.push({ text: line, start });
     return out;
   }
 
+  function pushTrace(step, text) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    const s = CINEMA.stream;
+    const lines = wrapLines(clean, s.w - 40, `400 15px ${FONT}`);
+    trace = { step, lines, at: performance.now(), chars: clean.length };
+  }
+
   function drawThinking() {
-    const t = CINEMA.think;
-    const pad = 24;
-    const x = t.x + pad;
-    const w = t.w - pad * 2;
-    const topY = 108;
-    const bottomY = CINEMA.h - 36;
-    const lineH = 21;
-    const maxLines = Math.floor((bottomY - topY) / lineH);
+    const s = CINEMA.stream;
+    const x = s.x;
+    const w = s.w - 40;
     const now = performance.now();
+    const lineH = 21;
+    const topY = s.y + 30;
+    const maxLines = Math.floor((s.h - 30) / lineH);
 
     cg.font = `600 12px ${MONO}`;
     cg.fillStyle = 'rgba(255,255,255,0.42)';
-    const live = traces.length > 0;
-    cg.fillText(live ? 'THINKING TRACE' : 'INTENT', x, 64);
-    cg.fillStyle = live ? 'rgba(159,242,255,0.85)' : 'rgba(255,255,255,0.25)';
-    cg.beginPath();
-    cg.arc(x + w - 6, 60, 3.5, 0, Math.PI * 2);
-    cg.fill();
-    if (traces.length) {
+    cg.fillText(trace ? 'THINKING TRACE' : 'INTENT', x, s.y + 4);
+    if (trace) {
+      cg.fillStyle = 'rgba(159,242,255,0.85)';
+      cg.beginPath();
+      cg.arc(x + w - 2, s.y, 3.5, 0, Math.PI * 2);
+      cg.fill();
       cg.font = `500 12px ${MONO}`;
       cg.fillStyle = 'rgba(255,255,255,0.3)';
-      const last = traces[traces.length - 1];
-      cg.fillText(`step ${last.step}`, x + w - 84, 64);
+      cg.fillText(`step ${trace.step}`, x + w - 80, s.y + 4);
     }
 
-    // Build the visible lines, newest trace last, older ones dimmer.
-    const lines = [];
-    if (traces.length) {
-      traces.forEach((tr, i) => {
-        const age = traces.length - 1 - i;
-        const reveal = Math.max(0, Math.floor(((now - tr.at) / 1000) * 340));
-        const shown = tr.text.slice(0, reveal);
-        lines.push({ kind: 'step', text: `· step ${tr.step}`, alpha: 0.28 });
-        for (const l of wrapText(shown, w, `400 15px ${FONT}`)) {
-          lines.push({ kind: 'body', text: l, alpha: age === 0 ? 0.9 : age === 1 ? 0.45 : 0.24 });
-        }
-      });
-    } else if (caption.note) {
-      for (const l of wrapText(caption.note, w, `400 16px ${FONT}`)) {
-        lines.push({ kind: 'body', text: l, alpha: 0.7 });
+    if (!trace) {
+      if (!caption.note) return;
+      const lines = wrapLines(caption.note, w, `400 16px ${FONT}`);
+      let y = topY;
+      cg.font = `400 16px ${FONT}`;
+      cg.fillStyle = 'rgba(255,255,255,0.72)';
+      for (const l of lines.slice(0, maxLines)) {
+        cg.fillText(l.text, x, y);
+        y += lineH;
       }
+      return;
     }
 
-    const start = Math.max(0, lines.length - maxLines);
-    let y = topY + Math.max(0, maxLines - (lines.length - start)) * lineH;
-    for (let i = start; i < lines.length; i++) {
-      const l = lines[i];
-      cg.font = l.kind === 'step' ? `600 12px ${MONO}` : `400 15px ${FONT}`;
-      cg.fillStyle = `rgba(255,255,255,${l.alpha})`;
-      cg.fillText(l.text, x, y);
-      y += l.kind === 'step' ? 15 : lineH;
+    const reveal = Math.min(trace.chars, Math.floor(((now - trace.at) / 1000) * 380));
+    const shown = [];
+    for (const l of trace.lines) {
+      if (l.start >= reveal) break;
+      shown.push(l.start + l.text.length <= reveal ? l.text : l.text.slice(0, reveal - l.start));
+    }
+    const from = Math.max(0, shown.length - maxLines);
+    let y = topY + Math.max(0, maxLines - (shown.length - from)) * lineH;
+    cg.font = `400 15px ${FONT}`;
+    for (let i = from; i < shown.length; i++) {
+      cg.fillStyle = i === shown.length - 1 ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.62)';
+      cg.fillText(shown[i], x, y);
+      y += lineH;
     }
   }
 
@@ -572,6 +563,13 @@ export function installPlayerBridge(ctx) {
   function loop() {
     requestAnimationFrame(loop);
     if (!cinemaOn) return;
+    // The recording is a chase camera: third person all the time, behind the robot's left
+    // shoulder, following its heading. The robot keeps its own aim for the arm.
+    if (state.cinemaThird) {
+      rig.state.yaw = robot.yaw + 0.9;
+      rig.state.pitch = 0.36;
+      rig.state.dist = 1.75;
+    }
     marker.position.set(robot.group.position.x, 0.045, robot.group.position.z);
     marker.rotation.y = robot.yaw;
     hudFrame++;
@@ -591,9 +589,19 @@ export function installPlayerBridge(ctx) {
       cinema.style.display = 'block';
       hudRenderer.domElement.style.opacity = '0';
       hudRenderer.domElement.style.pointerEvents = 'none';
+      // Third person from the first frame, and the robot's own aim stays its front camera.
+      rig.setMode('third');
+      rig.state.yaw = robot.yaw + 0.9;
+      rig.state.pitch = 0.36;
+      rig.state.dist = 1.75;
+      rig.state.initialized = false;
+      state.cinemaThird = true;
     } else {
       cinema.style.display = 'none';
       hudRenderer.domElement.style.opacity = '';
+      state.cinemaThird = false;
+      rig.setMode('first');
+      rig.state.fpTarget = robot.yaw;
     }
   }
 
@@ -633,12 +641,14 @@ export function installPlayerBridge(ctx) {
       const z = Number.isFinite(ep.z) ? ep.z : -1.2;
       const yaw = Number.isFinite(ep.yaw) ? ep.yaw : -Math.PI / 2;
       robot.setPose([x, 0, z], yaw);
-      rig.setMode('first');
-      rig.state.yaw = yaw;
+      rig.setMode('third');
+      rig.state.yaw = yaw + 0.9;
+      rig.state.pitch = 0.36;
+      rig.state.dist = 1.75;
       rig.state.fpTarget = yaw;
       rig.state.initialized = false;
       setTilt(Number.isFinite(ep.tilt) ? ep.tilt : -0.35);
-      state.cinemaThird = false;
+      state.cinemaThird = true;
       window.__APP__?.trail?.clear();
       return { x, z, yaw };
     },
@@ -670,7 +680,7 @@ export function installPlayerBridge(ctx) {
       pushTrace(step, text);
     },
     clearThinking() {
-      traces.length = 0;
+      trace = null;
     },
     frame() {
       compose();
