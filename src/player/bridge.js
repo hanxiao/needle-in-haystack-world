@@ -337,6 +337,7 @@ export function installPlayerBridge(ctx) {
       cg.fillStyle = 'rgba(255,255,255,0.72)';
       let y = 460;
       for (const line of c.lines || []) {
+        if (c.mono) cg.font = `400 23px ${MONO}`;
         cg.fillText(line, 160, y);
         y += 40;
       }
