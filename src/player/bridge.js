@@ -294,13 +294,17 @@ export function installPlayerBridge(ctx) {
   const CINEMA = {
     w: 1920,
     h: 1080,
-    col: { x: 1268, y: 0, w: 652, h: 1080 },
-    god: { x: 1284, y: 56, w: 620, h: 434 },
+    // First-person pane: the game renders at window size, the pane crops around the camera axis
+    // so the reticle sits at the pane's centre rather than under the right-hand column.
+    fp: { x: 0, y: 0, w: 1120, h: 1080 },
+    col: { x: 1120, y: 0, w: 388, h: 1080 },
+    think: { x: 1508, y: 0, w: 412, h: 1080 },
+    god: { x: 1132, y: 52, w: 364, h: 255 },
     feeds: [
-      { key: 'front', x: 1284, y: 546, w: 306, h: 230 },
-      { key: 'right', x: 1594, y: 546, w: 306, h: 230 },
-      { key: 'left', x: 1284, y: 780, w: 306, h: 230 },
-      { key: 'back', x: 1594, y: 780, w: 306, h: 230 },
+      { key: 'front', x: 1132, y: 352, w: 180, h: 135 },
+      { key: 'right', x: 1316, y: 352, w: 180, h: 135 },
+      { key: 'left', x: 1132, y: 489, w: 180, h: 135 },
+      { key: 'back', x: 1316, y: 489, w: 180, h: 135 },
     ],
   };
 
@@ -346,35 +350,43 @@ export function installPlayerBridge(ctx) {
       return;
     }
 
-    // first-person view, full bleed, darkened a touch so the overlays read
-    try { cg.drawImage(canvas, 0, 0, CINEMA.w, CINEMA.h); } catch { /* ignore */ }
+    // first-person view, cropped to the left pane around the camera axis
+    cg.save();
+    cg.beginPath();
+    cg.rect(0, 0, CINEMA.fp.w, CINEMA.fp.h);
+    cg.clip();
+    try { cg.drawImage(canvas, CINEMA.fp.w / 2 - CINEMA.w / 2, 0, CINEMA.w, CINEMA.h); } catch { /* ignore */ }
     const grad = cg.createLinearGradient(0, CINEMA.h - 260, 0, CINEMA.h);
     grad.addColorStop(0, 'rgba(6,7,9,0)');
     grad.addColorStop(1, 'rgba(6,7,9,0.78)');
     cg.fillStyle = grad;
-    cg.fillRect(0, CINEMA.h - 260, CINEMA.col.x, 260);
+    cg.fillRect(0, CINEMA.h - 260, CINEMA.fp.w, 260);
     const top = cg.createLinearGradient(0, 0, 0, 190);
     top.addColorStop(0, 'rgba(6,7,9,0.72)');
     top.addColorStop(1, 'rgba(6,7,9,0)');
     cg.fillStyle = top;
-    cg.fillRect(0, 0, CINEMA.col.x, 190);
+    cg.fillRect(0, 0, CINEMA.fp.w, 190);
+    cg.restore();
 
     // reticle where the head camera looks
+    const rx = CINEMA.fp.w / 2;
+    const ry = CINEMA.h / 2;
     cg.strokeStyle = 'rgba(255,255,255,0.55)';
     cg.lineWidth = 1.5;
     cg.beginPath();
-    cg.arc(960, 540, 13, 0, Math.PI * 2);
-    cg.moveTo(960 - 22, 540); cg.lineTo(960 - 8, 540);
-    cg.moveTo(960 + 8, 540); cg.lineTo(960 + 22, 540);
-    cg.moveTo(960, 540 - 22); cg.lineTo(960, 540 - 8);
-    cg.moveTo(960, 540 + 8); cg.lineTo(960, 540 + 22);
+    cg.arc(rx, ry, 13, 0, Math.PI * 2);
+    cg.moveTo(rx - 22, ry); cg.lineTo(rx - 8, ry);
+    cg.moveTo(rx + 8, ry); cg.lineTo(rx + 22, ry);
+    cg.moveTo(rx, ry - 22); cg.lineTo(rx, ry - 8);
+    cg.moveTo(rx, ry + 8); cg.lineTo(rx, ry + 22);
     cg.stroke();
 
-    // right column
+    // columns
     cg.fillStyle = '#0b0c0e';
-    cg.fillRect(CINEMA.col.x, 0, CINEMA.col.w, CINEMA.h);
+    cg.fillRect(CINEMA.col.x, 0, CINEMA.col.w + CINEMA.think.w, CINEMA.h);
     cg.fillStyle = 'rgba(255,255,255,0.07)';
     cg.fillRect(CINEMA.col.x, 0, 1, CINEMA.h);
+    cg.fillRect(CINEMA.think.x, 0, 1, CINEMA.h);
 
     // god view
     const g = CINEMA.god;
@@ -400,6 +412,40 @@ export function installPlayerBridge(ctx) {
     cg.fillStyle = 'rgba(255,255,255,0.5)';
     cg.fillText('GOD VIEW · FULL APARTMENT', g.x + 2, g.y - 16);
     cg.fillText('ROBOT CAMERAS · 120° EACH', CINEMA.feeds[0].x + 2, CINEMA.feeds[0].y - 14);
+
+    // telemetry under the feeds
+    const tx = CINEMA.col.x + 14;
+    let ty = 668;
+    cg.font = `600 12px ${MONO}`;
+    cg.fillStyle = 'rgba(255,255,255,0.4)';
+    cg.fillText('TELEMETRY', tx, ty - 18);
+    const rows = caption.telemetry || [];
+    for (const [k, v] of rows) {
+      cg.font = `500 12px ${MONO}`;
+      cg.fillStyle = 'rgba(255,255,255,0.42)';
+      cg.fillText(k, tx, ty);
+      cg.font = `600 16px ${MONO}`;
+      cg.fillStyle = 'rgba(255,255,255,0.88)';
+      cg.fillText(String(v), tx + 96, ty);
+      ty += 30;
+    }
+    // trail legend
+    ty += 10;
+    cg.font = `500 12px ${MONO}`;
+    cg.fillStyle = 'rgba(255,255,255,0.42)';
+    cg.fillText('TRAIL', tx, ty);
+    const bar = cg.createLinearGradient(tx + 96, 0, tx + 260, 0);
+    bar.addColorStop(0, '#00e5ff');
+    bar.addColorStop(0.5, '#ffd166');
+    bar.addColorStop(1, '#ff3d81');
+    cg.fillStyle = bar;
+    cg.fillRect(tx + 96, ty - 7, 164, 6);
+    cg.font = `500 12px ${MONO}`;
+    cg.fillStyle = 'rgba(255,255,255,0.35)';
+    cg.fillText('slow', tx + 96, ty + 18);
+    cg.fillText('fast', tx + 232, ty + 18);
+
+    drawThinking();
 
     // task header
     cg.font = `600 13px ${MONO}`;
@@ -431,6 +477,90 @@ export function installPlayerBridge(ctx) {
   }
 
   function dpr() { return Math.min(window.devicePixelRatio || 1, 2); }
+
+  // ---------------------------------------------------------------- thinking trace
+  // The trace arrives whole from the model; it is revealed at a reading pace so the panel
+  // streams instead of popping, and it scrolls up as it grows.
+  const traces = [];
+  function pushTrace(step, text) {
+    if (!text) return;
+    traces.push({ step, text: String(text).replace(/\s+/g, ' ').trim(), at: performance.now() });
+    while (traces.length > 3) traces.shift();
+  }
+
+  function wrapText(text, maxW, font) {
+    cg.font = font;
+    const out = [];
+    for (const para of String(text).split('\n')) {
+      let line = '';
+      for (const word of para.split(' ')) {
+        const t = line ? `${line} ${word}` : word;
+        if (cg.measureText(t).width > maxW && line) {
+          out.push(line);
+          line = word;
+        } else {
+          line = t;
+        }
+      }
+      out.push(line);
+    }
+    return out;
+  }
+
+  function drawThinking() {
+    const t = CINEMA.think;
+    const pad = 24;
+    const x = t.x + pad;
+    const w = t.w - pad * 2;
+    const topY = 108;
+    const bottomY = CINEMA.h - 36;
+    const lineH = 21;
+    const maxLines = Math.floor((bottomY - topY) / lineH);
+    const now = performance.now();
+
+    cg.font = `600 12px ${MONO}`;
+    cg.fillStyle = 'rgba(255,255,255,0.42)';
+    const live = traces.length > 0;
+    cg.fillText(live ? 'THINKING TRACE' : 'INTENT', x, 64);
+    cg.fillStyle = live ? 'rgba(159,242,255,0.85)' : 'rgba(255,255,255,0.25)';
+    cg.beginPath();
+    cg.arc(x + w - 6, 60, 3.5, 0, Math.PI * 2);
+    cg.fill();
+    if (traces.length) {
+      cg.font = `500 12px ${MONO}`;
+      cg.fillStyle = 'rgba(255,255,255,0.3)';
+      const last = traces[traces.length - 1];
+      cg.fillText(`step ${last.step}`, x + w - 84, 64);
+    }
+
+    // Build the visible lines, newest trace last, older ones dimmer.
+    const lines = [];
+    if (traces.length) {
+      traces.forEach((tr, i) => {
+        const age = traces.length - 1 - i;
+        const reveal = Math.max(0, Math.floor(((now - tr.at) / 1000) * 340));
+        const shown = tr.text.slice(0, reveal);
+        lines.push({ kind: 'step', text: `· step ${tr.step}`, alpha: 0.28 });
+        for (const l of wrapText(shown, w, `400 15px ${FONT}`)) {
+          lines.push({ kind: 'body', text: l, alpha: age === 0 ? 0.9 : age === 1 ? 0.45 : 0.24 });
+        }
+      });
+    } else if (caption.note) {
+      for (const l of wrapText(caption.note, w, `400 16px ${FONT}`)) {
+        lines.push({ kind: 'body', text: l, alpha: 0.7 });
+      }
+    }
+
+    const start = Math.max(0, lines.length - maxLines);
+    let y = topY + Math.max(0, maxLines - (lines.length - start)) * lineH;
+    for (let i = start; i < lines.length; i++) {
+      const l = lines[i];
+      cg.font = l.kind === 'step' ? `600 12px ${MONO}` : `400 15px ${FONT}`;
+      cg.fillStyle = `rgba(255,255,255,${l.alpha})`;
+      cg.fillText(l.text, x, y);
+      y += l.kind === 'step' ? 15 : lineH;
+    }
+  }
 
   function cinemaLayout() {
     return {
@@ -535,6 +665,12 @@ export function installPlayerBridge(ctx) {
     caption(next) {
       caption = { ...caption, ...next };
       if (next.card === null) delete caption.card;
+    },
+    thinking(step, text) {
+      pushTrace(step, text);
+    },
+    clearThinking() {
+      traces.length = 0;
     },
     frame() {
       compose();
