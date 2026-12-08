@@ -74,6 +74,22 @@ export function createRobot(ctx, opts = {}) {
     group.add(cam);
   }
 
+  // Front camera pitch servo: a real 360 rig on a 0.3 m mast cannot see the floor at the
+  // arm's reach without one. 0 is the rig's own 7.5 deg down tilt; negative looks further down.
+  const FRONT_TILT_MIN = -1.05; // -60 deg
+  const FRONT_TILT_MAX = 0.26; // +15 deg
+  let cameraTilt = 0;
+  function setCameraTilt(radians) {
+    const base = cameras.front.userData.basePitch ?? cameras.front.rotation.x;
+    cameraTilt = clamp(Number(radians) || 0, FRONT_TILT_MIN, FRONT_TILT_MAX);
+    cameras.front.rotation.x = base + cameraTilt;
+    cameras.front.updateMatrixWorld(true);
+    return cameraTilt;
+  }
+  function getCameraTilt() {
+    return cameraTilt;
+  }
+
   // ---------------------------------------------------------------- physics body
   const body = world.createRigidBody(
     RAPIER.RigidBodyDesc.kinematicPositionBased()
@@ -515,6 +531,7 @@ export function createRobot(ctx, opts = {}) {
       maxLiftKg: arm.maxLiftKg,
       reach: arm.reach,
       dof: arm.dof,
+      cameraTilt,
       aiming,
       boost: boosting,
       moving,
@@ -640,6 +657,8 @@ export function createRobot(ctx, opts = {}) {
     setVisible,
     reset,
     getHeadPosition,
+    setCameraTilt,
+    getCameraTilt,
   };
   return robot;
 }

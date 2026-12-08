@@ -86,13 +86,10 @@ export function installPlayerBridge(ctx) {
   const t0 = performance.now();
 
   // The front camera sits on a pitch servo: the arm reaches for whatever it is aimed at.
-  const FRONT_TILT_BASE = robot.cameras.front.rotation.x;
   let frontTilt = 0; // radians, negative is down
 
   function setTilt(radians) {
-    frontTilt = Math.max(-1.05, Math.min(0.26, radians));
-    robot.cameras.front.rotation.x = FRONT_TILT_BASE + frontTilt;
-    robot.cameras.front.updateMatrixWorld(true);
+    frontTilt = robot.setCameraTilt(radians);
   }
 
   // The arm reaches for what the front camera is aimed at: a fine ray grid around its
@@ -221,9 +218,11 @@ export function installPlayerBridge(ctx) {
       const k = Math.min(1, (performance.now() - begin) / 1000 / dur);
       const yaw = startYaw + total * k;
       robot.setPose([p.x, p.y, p.z], yaw);
+      rig.state.fpTarget = yaw;
       if (k >= 1) break;
     }
     robot.setPose([p.x, p.y, p.z], target);
+    rig.state.fpTarget = target;
     return { ok: true, type: 'turn', deg: +deg(total).toFixed(0), heading_deg: Math.round(deg(robot.yaw)) };
   }
 
@@ -513,6 +512,7 @@ export function installPlayerBridge(ctx) {
     setPose(pos, yaw) {
       robot.setPose(pos, yaw);
       rig.state.yaw = yaw;
+      rig.state.fpTarget = yaw;
       rig.state.initialized = false;
     },
     reset() {

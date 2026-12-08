@@ -965,6 +965,32 @@ async function main() {
     };
   }, 'teleport near a liftable object, put the real mouse cursor on it, LMB click twice');
 
+  await test('I9', 'INPUT', 'the closed front door keeps the robot in the flat', 'P0', async () => {
+    await page.evaluate(() => {
+      const A = window.__APP__;
+      A.qa.reset();
+      A.qa.teleport(-0.5, 3.3, Math.PI); // 0.4 m from the front door, facing it
+      A.qa.setView('third');
+    });
+    await sleep(500);
+    let worst = -Infinity;
+    await page.keyboard.down('Shift');
+    await page.keyboard.down('KeyW');
+    for (let i = 0; i < 25; i++) {
+      await sleep(100);
+      const p = (await pageState()).robot.pos;
+      worst = Math.max(worst, p[2]);
+    }
+    await page.keyboard.up('KeyW');
+    await page.keyboard.up('Shift');
+    await sleep(250);
+    const final = await pageState();
+    return {
+      pass: worst < 3.7 && final.room === 'HALLWAY',
+      evidence: `max z ${worst.toFixed(3)} m (leaf at 3.78, body radius 0.155), room "${final.room}"`,
+    };
+  }, 'boost into the closed front door for 2.5 s');
+
   await test('I6', 'INPUT', 'wall collision keeps the robot inside the apartment', 'P0', async () => {
     await page.evaluate(() => {
       const A = window.__APP__;

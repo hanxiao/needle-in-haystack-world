@@ -133,10 +133,10 @@ async function init() {
   // ------------------------------------------------------------ helpers
 
   function roomAt(pos) {
-    for (const r of world.rooms) {
-      const b = r.bounds;
-      if (pos.x >= b.minX && pos.x <= b.maxX && pos.z >= b.minZ && pos.z <= b.maxZ) return r;
-    }
+    const exact = world.rooms.find(
+      (r) => pos.x >= r.bounds.minX && pos.x <= r.bounds.maxX && pos.z >= r.bounds.minZ && pos.z <= r.bounds.maxZ
+    );
+    if (exact) return exact;
     let best = world.rooms[0];
     let bestD = Infinity;
     for (const r of world.rooms) {
@@ -149,6 +149,13 @@ async function init() {
       }
     }
     return best;
+  }
+
+  function roomName(pos) {
+    const r = world.rooms.find(
+      (rr) => pos.x >= rr.bounds.minX && pos.x <= rr.bounds.maxX && pos.z >= rr.bounds.minZ && pos.z <= rr.bounds.maxZ
+    );
+    return r ? r.label : null;
   }
 
   function objectCenter(obj) {
@@ -405,9 +412,20 @@ async function init() {
     const joy = state.touch.enabled ? state.touch.joy : { x: 0, y: 0 };
     const mx = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0) + joy.x;
     const mz = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0) + joy.y;
-    move.set(0, 0, 0).addScaledVector(forward, mz).addScaledVector(right, mx);
+    const fp = rig.mode === 'first';
+    if (fp) {
+      // First person drives the robot the way a differential base does: W/S along the heading,
+      // A/D rotate in place. No lateral motion, because two driven wheels cannot slide sideways.
+      if (mx) {
+        const turn = -mx * CONFIG.robot.turnRate * dt;
+        rig.state.fpTarget = Math.atan2(Math.sin(rig.state.fpTarget + turn), Math.cos(rig.state.fpTarget + turn));
+      }
+      move.set(0, 0, 0).addScaledVector(forward, mz);
+    } else {
+      move.set(0, 0, 0).addScaledVector(forward, mz).addScaledVector(right, mx);
+    }
     if (move.lengthSq() > 1) move.normalize();
-    if (move.lengthSq() > 0.01) state.hintUsed = true;
+    if (move.lengthSq() > 0.01 || (fp && mx)) state.hintUsed = true;
 
     let ndcX = 0;
     let ndcY = 0;
@@ -434,8 +452,8 @@ async function init() {
 
     robot.update(dt, {
       move: [move.x, move.z],
-      lookYaw: rig.mode === 'first' ? rig.state.fpYaw : null,
-      lookPitch: rig.mode === 'first' ? rig.state.fpPitch : 0,
+      lookYaw: fp ? rig.state.fpTarget : null,
+      lookPitch: fp ? rig.state.fpPitch : 0,
       aim,
       boost,
     });
@@ -746,24 +764,26 @@ async function init() {
           static: o.isStatic,
           pos: [t.x, t.y, t.z],
           tags: o.tags,
-          room: o.room,
+          room: roomName(t),
           grabbable: o.grabbable,
         };
       },
       objects() {
         return physics.objects.map((o) => {
           const t = o.body.translation();
-          return { name: o.name, mass: o.mass, static: o.isStatic, pos: [t.x, t.y, t.z], room: o.room };
+          return { name: o.name, mass: o.mass, static: o.isStatic, pos: [t.x, t.y, t.z], room: roomName(t) };
         });
       },
       teleport(x, z, yaw = 0) {
         robot.setPose([x, 0, z], yaw);
         rig.state.yaw = yaw;
+        rig.state.fpTarget = yaw;
         rig.state.initialized = false;
       },
       setPose(pos, yaw = 0) {
         robot.setPose(pos, yaw);
         rig.state.yaw = yaw;
+        rig.state.fpTarget = yaw;
         rig.state.initialized = false;
       },
       teleportNear(name, dist = 0.5) {
@@ -862,8 +882,12 @@ async function init() {
         const p = robot.group.position;
         robot.setPose([p.x, p.y, p.z], yaw);
         rig.state.fpYaw = yaw;
+        rig.state.fpTarget = yaw;
         rig.state.fpPitch = pitch;
         rig.state.initialized = false;
+      },
+      tilt(deg) {
+        return robot.setCameraTilt((Number(deg) || 0) * Math.PI / 180) * 180 / Math.PI;
       },
       cameraProbe(x, y, z) {
         return rig.blockedAt(x, y, z, robot);

@@ -43,6 +43,7 @@ The app is a single HTML with inline JS/WASM: it must also work from `file://`.
 | `qa.release()` | drop held |
 | `qa.press(code, ms)` / `qa.hold(code)` / `qa.releaseKey(code)` | drive keys |
 | `qa.setView('third'|'first')`, `qa.look(yaw,pitch)` | camera mode |
+| `qa.tilt(deg)` | front camera pitch servo: 0 level, -60 straight down, +15 up |
 | `qa.setCamera(yaw,pitch,dist)` | third-person orbit pose |
 | `qa.setSurround(bool)`, `qa.setNight(bool)`, `qa.reset()` | toggles |
 | `qa.hudRects()` | HUD viewport rects in CSS px |

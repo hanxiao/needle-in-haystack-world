@@ -1,10 +1,10 @@
-# Physics & real-mass audit — round 2 (final-led)
+# Physics & real-mass audit — round 2 (current)
 
-Generated: 2026-11-06 09:12:28 UTC · runtime 137.8s
+Generated: 2026-12-08 19:53:07 UTC · runtime 137.0s
 
-- Build: `qa/frozen/index.html` — 5,266,858 B, sha256 `c8d3c46c6181a9a3…`
-- Git: `f48ba98` · 8 uncommitted change(s) in src/docs: `M docs/MASS_TABLE.md`, `M src/core/camera.js`, `M src/robot/cameras.js`, `M src/robot/model.js`, `M src/robot/robot.js`, `M src/world/clutter.js` …
-- Served: http://127.0.0.1:4183/ · label: `final-led`
+- Build: `dist/index.html` — 5,279,027 B, sha256 `9901619af5ebafda…`
+- Git: `7dfe850` · 6 uncommitted change(s) in src/docs: `M src/core/camera.js`, `M src/main.js`, `M src/player/bridge.js`, `M src/robot/cameras.js`, `M src/robot/robot.js`, `M src/world/apartment.js`
+- Served: http://127.0.0.1:55144/ · label: `current`
 
 ## Verdict: **SHIP**
 
@@ -14,16 +14,16 @@ Generated: 2026-11-06 09:12:28 UTC · runtime 137.8s
 
 | # | gate | result | evidence |
 | --- | --- | --- | --- |
-| 1 | A1 app boots, ready flag set | PASS | ready=true after 7.2s; room=LIVING ROOM |
+| 1 | A1 app boots, ready flag set | PASS | ready=true after 6.8s; room=LIVING ROOM |
 | 2 | A2 no console errors / page errors | PASS | 0 errors |
 | 3 | A3 no console warnings | PASS | 0 warnings |
 | 4 | A4 no failed network requests | PASS | 0 failed |
 | 5 | A5 runtime errors array empty | PASS | __APP__.errors = [] |
-| 6 | A6 steady fps >= 50 @1440x900 | PASS | 60.0 fps measured (engine 60.0); drawCalls=313 |
+| 6 | A6 steady fps >= 50 @1440x900 | PASS | 60.5 fps measured (engine 60.0); drawCalls=313 |
 | 7 | A7 draw calls <= 450 | PASS | drawCalls=313 triangles=65166 |
 | 8 | B1 gravity is -9.81 m/s2 on Y | PASS | gravity = [0, -9.81, 0] |
 | 9 | B2 fixed timestep is 1/60 s | PASS | world.timestep = 0.016666668 s (1/60 = 0.016666667) |
-| 10 | B3 simulation runs at fixed 60 Hz | PASS | 60.42 physics steps/s over 2003 ms (121 steps, 60.4 fps) |
+| 10 | B3 simulation runs at fixed 60 Hz | PASS | 60.40 physics steps/s over 2003 ms (121 steps, 60.4 fps) |
 | 11 | B4 solver iterations >= 8 | PASS | world.numSolverIterations = 8 |
 | 12 | B5 empirical free-fall g ~= 9.81 m/s2 | PASS | measured g=9.810 m/s2 from dv/dt over 30 steps (v: 0.00 -> -4.91 m/s) |
 | 13 | B6 max drive speed 0.40 m/s (boost 0.55) | PASS | normal=0.400 m/s, boost=0.550 m/s |
@@ -51,21 +51,21 @@ Generated: 2026-11-06 09:12:28 UTC · runtime 137.8s
 | 35 | D5 no dynamic object reads as wall/door | INFO | large dynamic slabs: bookshelf (42 kg, 0.32x1.86x1.00 m), wardrobe (120 kg, 1.12x2.02x0.60 m), study_shelves (18 kg, 0.30x1.80x0.90 m) — immovable per spec but visually architecture-scale |
 | 36 | E1 heavy furniture displacement < 0.01 m (2 s boost) | PASS | sofa 0.0000m, bed 0.0000m, wardrobe 0.0000m, fridge 0.0001m, bookshelf 0.0002m, dining_table 0.0003m, desk 0.0004m |
 | 37 | E1b armchair 21 kg (ROBOT_SPEC lists < 0.01 m) | PASS | armchair 0.0013m — mission push list excludes armchair; ROBOT_SPEC line 39 includes it |
-| 38 | E2 light objects pushable > 0.03 m (2 s boost) | PASS | chair_1 0.954m, study_box_1 0.090m, study_box_2 0.108m, trash_bin 0.291m, laundry_basket 0.740m |
+| 38 | E2 light objects pushable > 0.03 m (2 s boost) | PASS | chair_1 0.958m, study_box_1 0.090m, study_box_2 0.108m, trash_bin 0.291m, laundry_basket 0.749m |
 | 39 | E3 push tests made real contact | PASS | 14/14 pushes validated by robot-object contact |
 | 40 | F1 arm limits are 0.5 kg payload / 0.34 m reach | PASS | arm.maxLiftKg=0.5, arm.reach=0.34 |
 | 41 | F2 laptop 1.6 kg refused (too_heavy) | PASS | laptop mass=1.6; grab={"ok":false,"reason":"too_heavy","held":null} |
 | 42 | F3 kettle 1.0 kg / book stack 1.4 kg refused | PASS | kettle={"ok":false,"reason":"too_heavy","held":null}, book_stack_1={"ok":false,"reason":"too_heavy","held":null} |
-| 43 | F4 mug 0.32 kg on coffee table accepted from floor | PASS | mug y=0.5153811573982239, robot drove 0.457 m to table, shoulder→mug=0.269 m, canReach=true, grab={"ok":true,"reason":null,"held":"mug_white"} |
+| 43 | F4 mug 0.32 kg on coffee table accepted from floor | PASS | mug y=0.5153975486755371, robot drove 0.457 m to table, shoulder→mug=0.269 m, canReach=true, grab={"ok":true,"reason":null,"held":"mug_white"} |
 | 44 | F5 reach boundary ~0.34 m (0.30 in, 0.45 out) | PASS | canReach(0.30m)=true, canReach(0.32m)=true, canReach(0.45m)=false |
 | 45 | F6 dining table (0.76 m) out of reach | PASS | canReach(table top)=false; plate on table: mass=0.45, grab={"ok":false,"reason":"out_of_reach","held":null} |
-| 46 | F7 grab creates fixed joint; held object follows the robot | PASS | joints held=1, after release=0; carried: robot moved 0.648 m, mug moved 0.679 m, still held=mug_white |
+| 46 | F7 grab creates fixed joint; held object follows the robot | PASS | joints held=1, after release=0; carried: robot moved 0.64 m, mug moved 0.671 m, still held=mug_white |
 | 47 | F7b aim up raises the held mug (aim-responsive carry) | PASS | mug on table 0.515 m -> carried to open floor 0.499 m (carry lift -0.016 m) -> 0.585 m with aim held up (aim-up lift 0.086 m, total 0.07 m) |
-| 48 | F8 released mug lands on surface, no fall-through | PASS | released from y=0.585 m, final y=0.058 m, held cleared=true |
+| 48 | F8 released mug lands on surface, no fall-through | PASS | released from y=0.585 m, final y=0.048 m, held cleared=true |
 | 49 | B16 robot collision footprint (collider inset vs 350 mm visual base) | PASS | collider cylinder Ø310 mm x 340 mm tall, 2 robot colliders (base + gripper); collider is inset from the 350 mm visual base by design |
-| 50 | B16b robot visual base/height ~350 x 380 mm | PASS | visual bbox 375 mm wide x 404 mm tall (spec base Ø350 / total 380); bbox includes arm + mast |
+| 50 | B16b robot visual base/height ~350 x 380 mm | PASS | visual bbox 336 mm wide x 399 mm tall (spec base Ø350 / total 380); bbox includes arm + mast |
 | 51 | F9 robot total mass 7.0 kg (3.6 base + 3.4 arm) | PASS | getState: mass=7 kg (base 3.6, arm 3.4), payload=0.5 kg, reach=0.34 m, DOF=3 |
-| 52 | G1 spawn interpenetration <= 2 mm (QA gate 5) | PASS | deepest contact -1.0 mm (desk_lamp↔mug_desk) across 245 contact pairs |
+| 52 | G1 spawn interpenetration <= 2 mm (QA gate 5) | PASS | deepest contact -1.0 mm (desk_lamp↔mug_desk) across 246 contact pairs |
 | 53 | G2 no dynamic body below floor (collider minY >= -5 mm) | PASS | lowest dynamic collider minY=-0.0001 m |
 | 54 | G2b static ground/exterior colliders below y=0 (expected) | INFO | 4 static bodies: floor_wood, floor_tile, exterior, city_view |
 | 55 | G3 stacks stay put over 3 s (rel drift < 5 mm) | PASS | 12 dynamic-on-dynamic resting pairs; max relative drift 0.00 mm |
@@ -73,8 +73,8 @@ Generated: 2026-11-06 09:12:28 UTC · runtime 137.8s
 | 57 | G5 nudged stacks re-settle (< 50 mm, < 5 deg, asleep) | PASS | 8 stacks nudged: max shift 0.0 mm (cereal_box), max tilt 0.01 deg, 8/8 asleep |
 | 58 | G6 no tunneling (needle drop + 6 m/s 3 cm ball) | PASS | needle drop from 0.9 m -> y=0.0124; 3 cm ball @6 m/s -> y=0.03 (no CCD) |
 | 59 | G7 all bodies finite and inside the apartment after all tests | PASS | 177 dynamic bodies finite, inside shell, 177/177 asleep |
-| 60 | H1 forward room transitions drivable (5 doorways / open plan) | PASS | 5/5 ok — living->hallway (cased opening z=0.7, x -0.9..0.15): LIVING ROOM -> HALLWAY (1.604 m); hallway->bedroom (door x=-1.4, z 2.7..3.58): HALLWAY -> BEDROOM (1.438 m); hallway->bathroom (door x=0.6, z 1.0..1.88): HALLWAY -> BATHROOM (1.372 m); kitchen->study (door z=0.7, x 3.62..4.5): KITCHEN / DINING -> STUDY (1.602 m); living->kitchen (open plan, z=0): LIVING ROOM -> KITCHEN / DINING (1.611 m) |
-| 61 | H2 reverse room transitions drivable (3) | PASS | 3/3 ok — hallway->living (cased opening): HALLWAY -> LIVING ROOM (1.581 m); bathroom->hallway (door x=0.6): BATHROOM -> HALLWAY (1.605 m); study->kitchen (door z=0.7): STUDY -> KITCHEN / DINING (1.603 m) |
+| 60 | H1 forward room transitions drivable (5 doorways / open plan) | PASS | 5/5 ok — living->hallway (cased opening z=0.7, x -0.9..0.15): LIVING ROOM -> HALLWAY (1.604 m); hallway->bedroom (door x=-1.4, z 2.7..3.58): HALLWAY -> BEDROOM (1.436 m); hallway->bathroom (door x=0.6, z 1.0..1.88): HALLWAY -> BATHROOM (1.375 m); kitchen->study (door z=0.7, x 3.62..4.5): KITCHEN / DINING -> STUDY (1.602 m); living->kitchen (open plan, z=0): LIVING ROOM -> KITCHEN / DINING (1.606 m) |
+| 61 | H2 reverse room transitions drivable (3) | PASS | 3/3 ok — hallway->living (cased opening): HALLWAY -> LIVING ROOM (1.603 m); bathroom->hallway (door x=0.6): BATHROOM -> HALLWAY (1.596 m); study->kitchen (door z=0.7): STUDY -> KITCHEN / DINING (1.601 m) |
 
 ## Engine laws & settings
 
@@ -87,7 +87,7 @@ Generated: 2026-11-06 09:12:28 UTC · runtime 137.8s
 | bodies / colliders | 203 / 374 |
 | dynamic / static objects | 177 / 24 |
 | impulse joints at rest | 0 |
-| fps @1440x900 | 60.0 |
+| fps @1440x900 | 60.5 |
 | draw calls | 313 |
 | heavy bodies (>=20 kg) damping | 0.25/0.50 |
 | heavy collider friction | 1.00 |
@@ -100,12 +100,12 @@ Material presets (src/core/physics.js): wood 0.62/0.04, fabric 0.90/0.00, metal 
 | --- | --- | --- | --- |
 | mass | 7 kg (base 3.6, arm 3.4) | 7.0 (3.6+3.4) | PASS |
 | collision footprint | Ø310 × 340 mm (collider) | inset from Ø350 visual | ok |
-| visual bbox | 375 × 404 mm (incl. arm/mast) | Ø350 × 380 | PASS |
+| visual bbox | 336 × 399 mm (incl. arm/mast) | Ø350 × 380 | PASS |
 | drive speed | 0.400 / 0.550 m/s | 0.40 / 0.55 | PASS |
 | arm | payload 0.5 kg, reach 0.34 m, DOF 3 | 0.5 / 0.34 / 3 | PASS |
 | colliders | 2 (base + gripper) | ≥2 | PASS |
 
-Screenshot: [`qa/physics/shots/final-led-scene.png`](qa/physics/shots/final-led-scene.png)
+Screenshot: [`qa/physics/shots/current-scene.png`](qa/physics/shots/current-scene.png)
 
 ## Mass table — all 177 dynamic objects
 
@@ -312,26 +312,26 @@ Dynamic objects that read as wall/door scale: bookshelf (42 kg, 0.32x1.86x1.00 m
 | object | mass kg | class | start (x,z) | end (x,z) | Δ (m) | Δrot | robot Δ (m) | min contact | max speed | robot max y | verdict |
 | --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | sofa | 85 | heavy | (-2.5, -2.755) | (-2.5, -2.755) | **0.0000** | 0° | 0.096 | 0.149 | 0.55 | 0 | PASS (< 0.01) |
-| bed | 75 | heavy | (-4.15, 2.571) | (-4.15, 2.571) | **0.0000** | 0° | 0.213 | 0.095 | 0.55 | 0 | PASS (< 0.01) |
+| bed | 75 | heavy | (-4.15, 2.571) | (-4.15, 2.571) | **0.0000** | 0° | 0.216 | 0.095 | 0.55 | 0 | PASS (< 0.01) |
 | wardrobe | 120 | heavy | (-2.04, 1.081) | (-2.04, 1.081) | **0.0000** | 0° | 0.131 | 0.175 | 0.55 | 0 | PASS (< 0.01) |
 | fridge | 95 | heavy | (5.145, -3.2) | (5.145, -3.2) | **0.0001** | 0° | 0.189 | 0.175 | 0.55 | 0 | PASS (< 0.01) |
-| bookshelf | 42 | heavy | (-5.375, -0.6) | (-5.375, -0.6) | **0.0002** | 0° | 0.666 | 0.175 | 0.55 | 0 | PASS (< 0.01) |
-| dining_table | 34 | heavy | (2.2, -0.8) | (2.2, -0.8) | **0.0003** | 0° | 1.109 | 0 | 0.55 | 0 | PASS (< 0.01) |
+| bookshelf | 42 | heavy | (-5.375, -0.6) | (-5.375, -0.6) | **0.0002** | 0° | 0.677 | 0.175 | 0.55 | 0 | PASS (< 0.01) |
+| dining_table | 34 | heavy | (2.2, -0.8) | (2.2, -0.8) | **0.0003** | 0° | 1.113 | 0 | 0.55 | 0 | PASS (< 0.01) |
 | desk | 26 | heavy | (4.15, 3.317) | (4.15, 3.318) | **0.0004** | 0° | 0.710 | 0 | 0.55 | 0 | PASS (< 0.01) |
-| armchair | 21 | heavy-spec | (-4.55, -1.75) | (-4.551, -1.75) | **0.0013** | 0° | 0.360 | 0.175 | 0.55 | 0 | PASS (< 0.01 (spec)) |
-| chair_1 | 5.5 | light | (1.72, -1.55) | (0.766, -1.521) | **0.9542** | 77.65° | 0.807 | 0 | 0.55 | 0 | PASS (> 0.03) |
-| study_box_1 | 1.8 | light | (5.1, 1.05) | (5.15, 0.975) | **0.0901** | 0.9° | 0.478 | 0.032 | 0.55 | 0 | PASS (> 0.03) |
-| study_box_2 | 1.2 | light | (5.1, 1.05) | (5.148, 0.953) | **0.1083** | 5.02° | 0.478 | 0.07 | 0.55 | 0 | PASS (> 0.03) |
-| trash_bin | 1.6 | light | (1.55, -3.3) | (1.441, -3.57) | **0.2910** | 5.29° | 0.454 | 0 | 0.55 | 0 | PASS (> 0.03) |
-| laundry_basket | 1 | light | (-2.2, 1.85) | (-2.939, 1.834) | **0.7396** | 0.17° | 0.875 | 0 | 0.55 | 0 | PASS (> 0.03) |
-| coffee_table | 13 | medium | (-2.5, -1.55) | (-2.5, -1.55) | **0.0000** | 0° | 1.128 | 0 | 0.55 | 0.012 | PASS (info) |
+| armchair | 21 | heavy-spec | (-4.55, -1.75) | (-4.551, -1.75) | **0.0013** | 0° | 0.365 | 0.175 | 0.55 | 0 | PASS (< 0.01 (spec)) |
+| chair_1 | 5.5 | light | (1.72, -1.55) | (0.763, -1.523) | **0.9579** | 87.23° | 0.849 | 0 | 0.55 | 0 | PASS (> 0.03) |
+| study_box_1 | 1.8 | light | (5.1, 1.05) | (5.153, 0.977) | **0.0904** | 0.45° | 0.478 | 0.031 | 0.55 | 0 | PASS (> 0.03) |
+| study_box_2 | 1.2 | light | (5.1, 1.05) | (5.15, 0.954) | **0.1083** | 4.85° | 0.478 | 0.07 | 0.55 | 0 | PASS (> 0.03) |
+| trash_bin | 1.6 | light | (1.55, -3.3) | (1.441, -3.57) | **0.2913** | 4.74° | 0.452 | 0 | 0.55 | 0 | PASS (> 0.03) |
+| laundry_basket | 1 | light | (-2.2, 1.85) | (-2.949, 1.836) | **0.7488** | 0.19° | 0.884 | 0 | 0.55 | 0 | PASS (> 0.03) |
+| coffee_table | 13 | medium | (-2.5, -1.55) | (-2.5, -1.55) | **0.0000** | 0° | 1.137 | 0 | 0.55 | 0.012 | PASS (info) |
 
 ## Arm payload & reach
 
 - limits: maxLiftKg **0.5**, reach **0.34** m; robot state mass: 7 kg
 - refused (too_heavy): laptop 1.6 kg → {"ok":false,"reason":"too_heavy","held":null}; kettle 1 kg → {"ok":false,"reason":"too_heavy","held":null}; book_stack_1 1.4 kg → {"ok":false,"reason":"too_heavy","held":null}
-- mug on coffee table: y=0.5153811573982239 m, robot drove 0.457 m toward the table, shoulder→mug 0.269 m, canReach=true, grab={"ok":true,"reason":null,"held":"mug_white"}
-- carry/lift: mug 0.515 m on table -> 0.499 m carried (robot 0.648 m / mug 0.679 m) -> 0.585 m with aim held up (aim-up lift 0.086 m); released, final y=0.058 m, joint released=true
+- mug on coffee table: y=0.5153975486755371 m, robot drove 0.457 m toward the table, shoulder→mug 0.269 m, canReach=true, grab={"ok":true,"reason":null,"held":"mug_white"}
+- carry/lift: mug 0.515 m on table -> 0.499 m carried (robot 0.64 m / mug 0.671 m) -> 0.585 m with aim held up (aim-up lift 0.086 m); released, final y=0.048 m, joint released=true
 - reach boundary: 0.30 m → true, 0.32 m → true, 0.45 m → false
 - dining table (0.76 m): canReach top=false; plate on table → {"ok":false,"reason":"out_of_reach","held":null}
 
@@ -349,13 +349,13 @@ Dynamic objects that read as wall/door scale: bookshelf (42 kg, 0.32x1.86x1.00 m
 | transition | from | to | moved | verdict |
 | --- | --- | --- | ---: | --- |
 | living->hallway (cased opening z=0.7, x -0.9..0.15) | LIVING ROOM | HALLWAY | 1.604 m | PASS |
-| hallway->bedroom (door x=-1.4, z 2.7..3.58) | HALLWAY | BEDROOM | 1.438 m | PASS |
-| hallway->bathroom (door x=0.6, z 1.0..1.88) | HALLWAY | BATHROOM | 1.372 m | PASS |
+| hallway->bedroom (door x=-1.4, z 2.7..3.58) | HALLWAY | BEDROOM | 1.436 m | PASS |
+| hallway->bathroom (door x=0.6, z 1.0..1.88) | HALLWAY | BATHROOM | 1.375 m | PASS |
 | kitchen->study (door z=0.7, x 3.62..4.5) | KITCHEN / DINING | STUDY | 1.602 m | PASS |
-| living->kitchen (open plan, z=0) | LIVING ROOM | KITCHEN / DINING | 1.611 m | PASS |
-| hallway->living (cased opening) | HALLWAY | LIVING ROOM | 1.581 m | PASS |
-| bathroom->hallway (door x=0.6) | BATHROOM | HALLWAY | 1.605 m | PASS |
-| study->kitchen (door z=0.7) | STUDY | KITCHEN / DINING | 1.603 m | PASS |
+| living->kitchen (open plan, z=0) | LIVING ROOM | KITCHEN / DINING | 1.606 m | PASS |
+| hallway->living (cased opening) | HALLWAY | LIVING ROOM | 1.603 m | PASS |
+| bathroom->hallway (door x=0.6) | BATHROOM | HALLWAY | 1.596 m | PASS |
+| study->kitchen (door z=0.7) | STUDY | KITCHEN / DINING | 1.601 m | PASS |
 
 ## Findings
 

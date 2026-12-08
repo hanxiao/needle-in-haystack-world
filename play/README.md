@@ -42,6 +42,10 @@ Four JPEGs per turn, rendered from the robot's own cameras into an offscreen tar
 (the body hidden, as in the game's own HUD pass), plus a one-line state: heading, front camera
 tilt, odometer, gripper mass, last result. The model keeps its own map in a `notes` field.
 
+The front camera's pitch servo is the robot's own (`robot.setCameraTilt`, `qa.tilt`): a 360 rig on
+a 0.3 m mast cannot see the floor at the arm's 0.34 m reach without it, and a vision-only agent
+was blind at grab range.
+
 ## Recording
 
 `src/player/bridge.js` also owns the cinema compositor. Each frame is one 1920x1080 canvas:

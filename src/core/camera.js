@@ -12,6 +12,7 @@ export function createCameraRig(camera, physics) {
     pitch: C.pitch,
     dist: C.dist,
     fpYaw: 0,
+    fpTarget: 0,
     fpPitch: -0.1,
     target: new THREE.Vector3(),
     desired: new THREE.Vector3(),
@@ -61,7 +62,9 @@ export function createCameraRig(camera, physics) {
       state.yaw -= dx * 0.0042;
       state.pitch = clamp(state.pitch + dy * 0.0032, C.minPitch, C.maxPitch);
     } else {
-      state.fpYaw -= dx * 0.0028;
+      // First person is the robot's own view: the body turns to the look target, so dragging
+      // looks around by turning the robot, and A/D turn it in place.
+      state.fpTarget -= dx * 0.0028;
       state.fpPitch = clamp(state.fpPitch - dy * 0.0028, -1.15, 1.15);
     }
   }
@@ -75,6 +78,7 @@ export function createCameraRig(camera, physics) {
     state.mode = mode;
     if (mode === 'first') {
       state.fpYaw = state.yaw; // third-person camera-forward == fp forward
+      state.fpTarget = state.yaw;
       state.fpPitch = -0.08;
     } else {
       state.yaw = state.fpYaw;

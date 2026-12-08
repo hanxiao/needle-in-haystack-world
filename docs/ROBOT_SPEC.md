@@ -29,7 +29,7 @@ Research anchors (fetched 2026-11-06):
 | joint speed | ≤ 320°/s (rate-limited) | Dobot spec |
 | gripper | 2-finger, 50–90 mm opening, 8 N grip | Magician gripper class |
 | sensors | 4× 120° cameras at 0.30 m, 360° LiDAR turret, cliff/bumper | sweeper + 360 vision |
-| cameras | front/right/left/back 120° fov 4:3 at ~0.30 m; top map camera 112° at 2.30 m | existing HUD |
+| cameras | front/right/left/back 120° fov 4:3 at ~0.30 m; the front camera is on a pitch servo (-60…+15°); top map camera 112° at 2.30 m | existing HUD |
 | limits | no jumping, no climbing furniture, 0.5 kg lift, 0.34 m reach, 0.4 m/s, 7 kg push mass | real machine |
 
 ## Physics consequences (must hold)

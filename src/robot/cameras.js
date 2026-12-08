@@ -27,6 +27,8 @@ export function createCameras() {
   front.rotation.order = 'YXZ';
   front.position.set(0, y, z - RING_RADIUS);
   front.rotation.set(DOWN_TILT, 0, 0);
+  // The front camera sits on a pitch servo: level is DOWN_TILT, the robot API adds to it.
+  front.userData.basePitch = DOWN_TILT;
 
   const back = make(FOV_SIDE, ASPECT_SIDE);
   back.name = 'robot_cam_back';

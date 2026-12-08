@@ -46,7 +46,7 @@ export const DOORS = [
   { id: 'd_bedroom', hinge: [PART.bedroomHallX, 2.7], dir: [0, 1], swing: -1.745, width: 0.88, room: 'bedroom', wall: 'x' },
   { id: 'd_bathroom', hinge: [PART.hallBathX, 1.0], dir: [0, 1], swing: 1.745, width: 0.88, room: 'bathroom', wall: 'x' },
   { id: 'd_study', hinge: [4.5, PART.frontBackZ], dir: [-1, 0], swing: 1.745, width: 0.88, room: 'study', wall: 'z' },
-  { id: 'd_front', hinge: [-0.12, OUT.maxZ], dir: [-1, 0], swing: -1.745, width: 0.88, room: 'hallway', wall: 'z', front: true },
+  { id: 'd_front', hinge: [-0.12, OUT.maxZ], dir: [-1, 0], swing: 0, width: 0.88, room: 'hallway', wall: 'z', front: true },
 ];
 
 const DOOR_H = 2.05;
