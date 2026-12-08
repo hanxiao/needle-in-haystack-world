@@ -6,3 +6,4 @@ qa/functional/shots/
 .DS_Store
 *.log
 qa/frozen/
+.run/

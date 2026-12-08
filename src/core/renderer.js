@@ -256,7 +256,8 @@ export function createRenderSystem(canvas, hudCanvas) {
   }
 
   // layout: { panels: [{key, x, y, w, h}], map: {x, y, w, h} } in CSS px
-  function renderHud(robot, layout) {
+  // mapCamera overrides the robot's own top camera for the map slot (the player's god view).
+  function renderHud(robot, layout, mapCamera) {
     if (!robot || !robot.cameras) return;
     const wantDpr = Math.min(window.devicePixelRatio || 1, 2);
     if (hudRenderer.getPixelRatio() !== wantDpr) {
@@ -278,8 +279,9 @@ export function createRenderSystem(canvas, hudCanvas) {
       hudRenderer.clear(true, true, false);
       hudRenderer.render(scene, cam);
     }
-    if (layout.map && robot.cameras.top) {
-      const cam = robot.cameras.top;
+    const mapCam = mapCamera || robot.cameras.top;
+    if (layout.map && mapCam) {
+      const cam = mapCam;
       cam.aspect = layout.map.w / layout.map.h;
       cam.updateProjectionMatrix();
       setHudViewport(layout.map);

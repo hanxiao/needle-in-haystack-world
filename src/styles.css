@@ -434,3 +434,19 @@ html[data-ready="1"] #boot { opacity: 0; pointer-events: none; }
   border: 1px solid rgba(240, 179, 92, 0.75);
 }
 .hud-stick.is-active i { background: rgba(240, 179, 92, 0.5); }
+
+/* Player recording: the compositor canvas replaces the in-game HUD. */
+#cinema {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 40;
+  display: none;
+  background: #0a0b0d;
+}
+body.cinema #hud,
+body.cinema #vignette {
+  opacity: 0 !important;
+  pointer-events: none;
+}

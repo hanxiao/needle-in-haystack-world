@@ -8,6 +8,7 @@ import { createHud, prettyName, formatMass } from './ui/hud.js';
 import { createTrail } from './ui/trail.js';
 import { buildWorld } from './world/index.js';
 import { createRobot } from './robot/robot.js';
+import { installPlayerBridge } from './player/bridge.js';
 
 const errors = [];
 window.addEventListener('error', (e) => errors.push(String(e.message)));
@@ -968,6 +969,10 @@ async function init() {
     },
   };
   window.__APP__ = api;
+
+  const bridge = installPlayerBridge({ robot, renderSystem, hud, physics, world, rig, camera, state, keys, setSurround });
+  window.__PLAYER__ = bridge.player;
+  window.__DIRECTOR__ = bridge.director;
 
   requestAnimationFrame((t) => {
     clock.last = t;

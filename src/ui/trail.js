@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 // Colour-coded robot trajectory, drawn only by the minimap camera:
 // both meshes live on layer 2, which the top camera enables.
-const MAX_POINTS = 720;
+const MAX_POINTS = 2400;
 const WIDTH = 0.13; // metres (coloured core)
 const OUTLINE = 0.06; // extra metres each side
 const Y = 0.035;
