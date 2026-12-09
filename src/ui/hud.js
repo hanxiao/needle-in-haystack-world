@@ -20,9 +20,11 @@ export function createHud(root) {
     <div class="hud-room">
       <span class="hud-room-name" id="hud-room-name">LIVING ROOM</span>
       <span class="hud-sub">NEEDLE IN A HAYSTACK WORLD</span>
+      <span class="hud-rec-title" id="hud-rec-title" hidden></span>
+      <span class="hud-rec-held" id="hud-rec-held" hidden></span>
       <span class="hud-needle" id="hud-needle" hidden>NEEDLE FOUND</span>
     </div>
-    <div class="hud-map" id="hud-map"><span class="hud-tag">SURROUND</span><div class="hud-map-dot" id="hud-map-dot"></div></div>
+    <div class="hud-map" id="hud-map"><span class="hud-tag" id="hud-map-tag">SURROUND</span><div class="hud-map-dot" id="hud-map-dot"></div></div>
     <div class="hud-map-trail" id="hud-map-trail"><span>TRAIL</span><i></i></div>
     <div class="hud-cam" data-cam="front"><span class="hud-cam-label">F</span></div>
     <div class="hud-cam" data-cam="right"><span class="hud-cam-label">R</span></div>
@@ -51,12 +53,34 @@ export function createHud(root) {
     <div class="hud-hint" id="hud-hint">WASD DRIVE · DRAG LOOK · CLICK GRAB · V/C/L</div>
     <div class="hud-toast" id="hud-toast" hidden></div>
     <div class="hud-fps" id="hud-fps" hidden></div>
+    <div class="hud-stream" id="hud-stream" hidden>
+      <div class="hud-stream-head">
+        <span class="hud-stream-tag"><i class="hud-stream-dot"></i><span id="hud-stream-label">THINKING</span></span>
+        <span class="hud-stream-meta" id="hud-stream-meta"></span>
+      </div>
+      <div class="hud-stream-body" id="hud-stream-body"></div>
+      <div class="hud-stream-foot" id="hud-stream-foot">
+        <span class="hud-stream-action" id="hud-stream-action">—</span>
+        <span class="hud-stream-note" id="hud-stream-note"></span>
+      </div>
+    </div>
+    <div class="hud-card" id="hud-card" hidden>
+      <div class="hud-card-inner">
+        <div class="hud-card-kicker" id="hud-card-kicker"></div>
+        <div class="hud-card-title" id="hud-card-title"></div>
+        <div class="hud-card-lines" id="hud-card-lines"></div>
+        <div class="hud-card-footer" id="hud-card-footer"></div>
+      </div>
+    </div>
   `;
 
   const els = {
     room: root.querySelector('#hud-room-name'),
+    recTitle: root.querySelector('#hud-rec-title'),
+    recHeld: root.querySelector('#hud-rec-held'),
     needle: root.querySelector('#hud-needle'),
     map: root.querySelector('#hud-map'),
+    mapTag: root.querySelector('#hud-map-tag'),
     mapDot: root.querySelector('#hud-map-dot'),
     mapTrail: root.querySelector('#hud-map-trail'),
     touch: root.querySelector('#hud-touch'),
@@ -75,7 +99,21 @@ export function createHud(root) {
     lightBadge: root.querySelector('#hud-light'),
     toast: root.querySelector('#hud-toast'),
     fps: root.querySelector('#hud-fps'),
+    stream: root.querySelector('#hud-stream'),
+    streamLabel: root.querySelector('#hud-stream-label'),
+    streamMeta: root.querySelector('#hud-stream-meta'),
+    streamBody: root.querySelector('#hud-stream-body'),
+    streamFoot: root.querySelector('#hud-stream-foot'),
+    streamAction: root.querySelector('#hud-stream-action'),
+    streamNote: root.querySelector('#hud-stream-note'),
+    card: root.querySelector('#hud-card'),
+    cardKicker: root.querySelector('#hud-card-kicker'),
+    cardTitle: root.querySelector('#hud-card-title'),
+    cardLines: root.querySelector('#hud-card-lines'),
+    cardFooter: root.querySelector('#hud-card-footer'),
   };
+  let recording = false;
+  let recStep = '';
   const cams = {};
   for (const key of CAM_ORDER) cams[key] = root.querySelector(`.hud-cam[data-cam="${key}"]`);
 
@@ -94,7 +132,11 @@ export function createHud(root) {
     const h = window.innerHeight;
     const mobile = w < CONFIG.hud.mobileBreakpoint;
     const margin = mobile ? 10 : CONFIG.hud.margin;
-    const sw = mobile ? Math.min(258, Math.round(w * 0.42)) : CONFIG.hud.surroundWidth;
+    const sw = mobile
+      ? Math.min(258, Math.round(w * 0.42))
+      : recording
+        ? Math.min(400, Math.round(w * 0.22))
+        : CONFIG.hud.surroundWidth;
     const sh = Math.round(sw * 0.75);
     const gap = 2;
     const pw = (sw - gap) / 2;
@@ -107,8 +149,9 @@ export function createHud(root) {
       { key: 'left', x: x0, y: y0 + ph + gap, w: pw, h: ph },
       { key: 'back', x: x0 + pw + gap, y: y0 + ph + gap, w: pw, h: ph },
     ];
-    const ms = mobile ? 118 : CONFIG.hud.mapSize;
-    const map = { x: w - margin - ms, y: margin, w: ms, h: ms };
+    const mw = recording ? 294 : mobile ? 118 : CONFIG.hud.mapSize;
+    const mh = recording ? 210 : mw;
+    const map = { x: w - margin - mw, y: margin, w: mw, h: mh };
     return { panels, map, margin, mobile, surroundTag: { x: x0, y: Math.max(6, y0 - 15), w: sw, h: 12 } };
   }
 
@@ -225,11 +268,80 @@ export function createHud(root) {
     }
   }
 
+  function setRecording(on) {
+    recording = !!on;
+    document.body.classList.toggle('recording', recording);
+    els.stream.hidden = !recording;
+    els.recTitle.hidden = !recording;
+    if (!recording) {
+      els.recHeld.hidden = true;
+      els.card.hidden = true;
+      document.body.classList.remove('card-open');
+    }
+    if (els.mapTag) setText(els.mapTag, recording ? 'APARTMENT' : 'SURROUND');
+    layout(true);
+  }
+
+  function setRecordCaption(c = {}) {
+    if ('card' in c) {
+      if (c.card) {
+        const card = c.card;
+        setText(els.cardKicker, (card.kicker || '').toUpperCase());
+        setText(els.cardTitle, card.title || '');
+        els.cardLines.innerHTML = '';
+        els.cardLines.classList.toggle('is-mono', !!card.mono);
+        for (const line of card.lines || []) {
+          const div = document.createElement('div');
+          div.textContent = line;
+          els.cardLines.appendChild(div);
+        }
+        setText(els.cardFooter, card.footer || '');
+        els.card.hidden = false;
+        document.body.classList.add('card-open');
+      } else {
+        els.card.hidden = true;
+        document.body.classList.remove('card-open');
+      }
+    }
+    if ('kicker' in c) recStep = c.kicker || '';
+    if ('task' in c) setText(els.recTitle, c.task || '');
+    if ('action' in c) {
+      setText(els.streamAction, c.action || '—');
+      els.streamAction.classList.toggle('is-done', c.action === 'COMPLETE');
+    }
+    if ('note' in c) {
+      const note = c.note || '';
+      setText(els.streamNote, note);
+      els.streamNote.hidden = !note;
+    }
+  }
+
+  function setStreamView({ label = 'THINKING', meta = '', text = '', active = false } = {}) {
+    setText(els.streamLabel, label);
+    setText(els.streamMeta, meta);
+    els.stream.classList.toggle('is-streaming', !!active);
+    if (els.streamBody.textContent !== text) {
+      els.streamBody.textContent = text;
+      els.streamBody.scrollTop = els.streamBody.scrollHeight;
+    }
+  }
+
   function update(s) {
     updateControls(s);
-    setText(els.room, s.roomLabel || '');
+    const roomTxt = s.roomLabel || '';
+    if (recording) {
+      setText(els.room, recStep ? `${roomTxt} · ${recStep}` : roomTxt);
+      if (s.held) {
+        setText(els.recHeld, `HOLDING · ${formatMass(s.held.mass)}`);
+        els.recHeld.hidden = false;
+      } else {
+        els.recHeld.hidden = true;
+      }
+    } else {
+      setText(els.room, roomTxt);
+    }
     setText(els.needle, 'NEEDLE FOUND');
-    els.needle.hidden = !s.needleFound;
+    els.needle.hidden = recording || !s.needleFound;
 
     const firstPerson = s.mode === 'first';
     const showCursor =
@@ -290,6 +402,9 @@ export function createHud(root) {
     layout,
     update,
     setSurround,
+    setRecording,
+    setRecordCaption,
+    setStreamView,
     setTouch,
     setStick,
     setStickVisible,

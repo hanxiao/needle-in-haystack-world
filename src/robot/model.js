@@ -36,9 +36,9 @@ export const ROBOT_DIMS = {
   reach: 0.34,
   jointSpeed: 5.58, // rad/s = 320 deg/s
   baseYawLimit: 120 * DEG,
-  shoulderMin: -5 * DEG,
+  shoulderMin: -55 * DEG,
   shoulderMax: 90 * DEG,
-  elbowMin: -15 * DEG,
+  elbowMin: -45 * DEG,
   elbowMax: 90 * DEG,
   // Folded / idle arm pose (angles in the arm plane)
   park: { shoulder: 0.0, elbow: -0.21 },

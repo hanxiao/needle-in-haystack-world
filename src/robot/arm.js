@@ -596,6 +596,30 @@ export function createArm({ ctx, model, group, body = null, reach = ROBOT_DIMS.r
     return Number.isFinite(d) && d <= reach + REACH_TOLERANCE && d >= 0.04;
   }
 
+  function canReachObject(obj) {
+    if (!obj || !obj.body) return false;
+    const s = shoulderWorld(_a);
+    const d = surfaceDistance(obj, s);
+    return Number.isFinite(d) && d <= reach + REACH_TOLERANCE;
+  }
+
+  function horizontalSurfaceDistance(obj, origin) {
+    if (!obj || !obj.body || !origin) return Infinity;
+    let box = null;
+    try {
+      if (obj.mesh) box = new THREE.Box3().setFromObject(obj.mesh);
+    } catch {
+      box = null;
+    }
+    if (!box || !Number.isFinite(box.min.x)) {
+      const t = obj.body.translation();
+      return Math.hypot(origin.x - t.x, origin.z - t.z);
+    }
+    const cx = clamp(origin.x, box.min.x, box.max.x);
+    const cz = clamp(origin.z, box.min.z, box.max.z);
+    return Math.hypot(origin.x - cx, origin.z - cz);
+  }
+
   function getGripperPose(pos = new THREE.Vector3(), quat = new THREE.Quaternion()) {
     group.updateMatrixWorld(true);
     anchor.getWorldPosition(pos);
@@ -660,6 +684,8 @@ export function createArm({ ctx, model, group, body = null, reach = ROBOT_DIMS.r
     grab,
     release,
     canReach,
+    canReachObject,
+    horizontalSurfaceDistance,
     getGripperPose,
     shoulderWorld,
     snapHeldToGripper,

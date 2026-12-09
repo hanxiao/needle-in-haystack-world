@@ -622,6 +622,10 @@ export function createRobot(ctx, opts = {}) {
     return arm.canReach(point);
   }
 
+  function canReachObject(obj) {
+    return arm.canReachObject(obj);
+  }
+
   function grab(obj) {
     return arm.grab(obj);
   }
@@ -652,6 +656,7 @@ export function createRobot(ctx, opts = {}) {
     grab,
     release,
     canReach,
+    canReachObject,
     getState,
     setPose,
     setVisible,

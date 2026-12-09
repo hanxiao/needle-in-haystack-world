@@ -30,7 +30,8 @@ const state = {
   drawCalls: 0,
   triangles: 0,
   debug: new URLSearchParams(location.search).has('debug'),
-  cinemaThird: false, // recording only: show the robot from outside while the arm works
+  cinemaThird: false, // recording only: third-person chase cam while robot drives along its own heading
+  mapCamera: null, // recording only: overrides the minimap camera with the full-apartment god view
   lastPush: 0,
   pointer: { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false },
   touch: {
@@ -422,6 +423,11 @@ async function init() {
         rig.state.fpTarget = Math.atan2(Math.sin(rig.state.fpTarget + turn), Math.cos(rig.state.fpTarget + turn));
       }
       move.set(0, 0, 0).addScaledVector(forward, mz);
+    } else if (state.cinemaThird) {
+      // Recording chase camera orbits behind the robot's left shoulder, but the robot's wheels
+      // always drive straight along its own heading.
+      forward.set(-Math.sin(robot.yaw), 0, -Math.cos(robot.yaw));
+      move.set(0, 0, 0).addScaledVector(forward, mz);
     } else {
       move.set(0, 0, 0).addScaledVector(forward, mz).addScaledVector(right, mx);
     }
@@ -487,7 +493,7 @@ async function init() {
     state.hover = hover;
     state.hit = rayHit;
 
-    if (hover && rayHit) {
+    if (hover && rayHit && !state.cinemaThird) {
       marker.visible = true;
       marker.position.copy(rayHit.point).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), -0.012);
       marker.quaternion.copy(camera.quaternion);
@@ -503,8 +509,8 @@ async function init() {
     robot.group.visible = robotVisible;
     renderSystem.render();
     robot.group.visible = true;
-    if (state.surround && frameCount % 2 === 0) {
-      renderSystem.renderHud(robot, hud.layout());
+    if (state.surround && (state.cinemaThird || frameCount % 2 === 0)) {
+      renderSystem.renderHud(robot, hud.layout(), state.mapCamera);
     }
     const stats = renderSystem.stats();
     state.drawCalls = stats.calls;
@@ -998,7 +1004,7 @@ async function init() {
   };
   window.__APP__ = api;
 
-  const bridge = installPlayerBridge({ robot, renderSystem, hud, physics, world, rig, camera, state, keys, setSurround });
+  const bridge = installPlayerBridge({ robot, renderSystem, hud, physics, world, rig, camera, state, keys, setSurround, hoverMarker: marker });
   window.__PLAYER__ = bridge.player;
   window.__DIRECTOR__ = bridge.director;
 
