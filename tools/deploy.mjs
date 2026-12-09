@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 const SITE_REPO = 'hanxiao/hanxiao.github.io';
 const BRANCH = 'master';
 const FILE_PATH = 'needle-in-haystack-world/index.html';
+const AGENTS_PATH = 'needle-in-haystack-world/agents.md';
 const LIVE_URL = 'https://hanxiao.io/needle-in-haystack-world/';
 const AUTHOR = { name: 'Han Xiao', email: 'han.xiao@jina.ai' };
 
@@ -52,12 +53,17 @@ async function api(path, opts = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-// 1. create blob + tree on top of current head
+// 1. create blobs + tree on top of current head
 const blob = await api(`/repos/${SITE_REPO}/git/blobs`, {
   method: 'POST',
   body: JSON.stringify({ content: bytes.toString('base64'), encoding: 'base64' }),
 });
-console.log(`blob ${blob.sha}`);
+const agentsBytes = await readFile('agents.md');
+const agentsBlob = await api(`/repos/${SITE_REPO}/git/blobs`, {
+  method: 'POST',
+  body: JSON.stringify({ content: agentsBytes.toString('base64'), encoding: 'base64' }),
+});
+console.log(`blob ${blob.sha} · agents ${agentsBlob.sha}`);
 
 async function commitOnce() {
   const ref = await api(`/repos/${SITE_REPO}/git/ref/heads/${BRANCH}`);
@@ -67,7 +73,10 @@ async function commitOnce() {
     method: 'POST',
     body: JSON.stringify({
       base_tree: headCommit.tree.sha,
-      tree: [{ path: FILE_PATH, mode: '100644', type: 'blob', sha: blob.sha }],
+      tree: [
+        { path: FILE_PATH, mode: '100644', type: 'blob', sha: blob.sha },
+        { path: AGENTS_PATH, mode: '100644', type: 'blob', sha: agentsBlob.sha },
+      ],
     }),
   });
   const commit = await api(`/repos/${SITE_REPO}/git/commits`, {

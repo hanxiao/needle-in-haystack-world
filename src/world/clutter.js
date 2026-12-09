@@ -896,18 +896,11 @@ function clothOver(b, mat, { x, z, topY, axis, width, drop, thick = 0.012, sideO
 
 function buildDrapes(ctx) {
   const b = new Batch(ctx, 'drapes');
-  const shirt = variant(ctx, 'cotton', { color: 0xc2b8a2 });
   const throwFab = variant(ctx, 'fabricWool', { color: 0xa08668 });
-  const hoodie = variant(ctx, 'cotton', { color: 0x6a7076 });
-  // shirt over chair_1 back
-  clothOver(b, shirt, { x: 1.72, z: -1.75, topY: 0.935, axis: 'x', width: 0.3, drop: 0.26, sideOffset: 0.04 });
-  // throw over the sofa's right arm
+  // Only the throw over the immovable sofa stays static; draped clothes on movable
+  // chairs are built directly on chair_1 and desk_chair so they move with them.
   clothOver(b, throwFab, { x: -1.55, z: -2.75, topY: 0.7, axis: 'z', width: 0.44, drop: 0.3, sideOffset: 0.1 });
-  // hoodie over desk chair back
-  clothOver(b, hoodie, { x: 4.15, z: 2.4, topY: 0.96, axis: 'x', width: 0.32, drop: 0.3, sideOffset: 0.075 });
-  b.colliderBox(0.4, 0.08, 0.06, [1.72, 0.995, -1.75]);
   b.colliderBox(0.24, 0.5, 0.06, [-1.55, 0.74, -2.75]);
-  b.colliderBox(0.4, 0.08, 0.06, [4.15, 1.0, 2.4]);
   return b.finish({ name: 'drapes', pos: [0, 0, 0], isStatic: true, material: 'fabric', room: '', tags: ['clutter', 'clothes'], recenter: false, shadows: true });
 }
 

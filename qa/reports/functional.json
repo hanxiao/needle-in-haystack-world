@@ -1,16 +1,16 @@
 {
   "round": 1,
-  "date": "2026-12-09T00:07:43.003Z",
+  "date": "2026-12-09T01:46:41.673Z",
   "build": {
     "path": "/Volumes/han2tb/jina-dataroom-harness/runs/4e75db961032/work/needle-in-haystack-world/dist/index.html",
     "dir": "/Volumes/han2tb/jina-dataroom-harness/runs/4e75db961032/work/needle-in-haystack-world/dist",
-    "size": 5285955,
-    "sha256": "cba44daa0bd5a956fbd612e223878b742b6cdd9ff647afab81f4383e3462fa09",
-    "mtime": "2026-12-09T00:03:52.513Z",
+    "size": 5287185,
+    "sha256": "cca8b95e2dc8348e0533df63c30def2d4f3273a119b44d4a4077137b00c8b558",
+    "mtime": "2026-12-09T01:42:43.403Z",
     "loadavg": [
-      34.69775390625,
-      40.69384765625,
-      40.67138671875
+      40.15771484375,
+      40.47607421875,
+      39.646484375
     ],
     "cpus": 32
   },
@@ -67,8 +67,8 @@
   "total": 76,
   "pass": 76,
   "perf": {
-    "fps": "rAF 60.2 fps (121 frames / 2.01 s), app counter 60, load 37.0/32 cores [loaded tolerance >=45]",
-    "calls": "313 draw calls"
+    "fps": "rAF 51.1 fps (103 frames / 2.02 s), app counter 60, load 44.8/32 cores [loaded tolerance >=45]",
+    "calls": "315 draw calls"
   },
   "results": [
     {
@@ -77,10 +77,10 @@
       "name": "shader warm-up: first seconds are not a fps dip",
       "sev": "P1",
       "pass": true,
-      "evidence": "first 2 s after ready: rAF 60.1 fps (121 frames); ready in 977 ms; machine load 36.5/32 cores",
+      "evidence": "first 2 s after ready: rAF 60.2 fps (121 frames); ready in 995 ms; machine load 42.5/32 cores",
       "detail": null,
       "repro": "measure rAF fps over the first 2 s after the ready flag (shader warm-up gate)",
-      "ms": 2015
+      "ms": 2019
     },
     {
       "id": "B1",
@@ -88,10 +88,10 @@
       "name": "dist size 3-9 MB",
       "sev": "P0",
       "pass": true,
-      "evidence": "5.04 MB (5285955 bytes)",
+      "evidence": "5.04 MB (5287185 bytes)",
       "detail": null,
       "repro": "npm run build; ls -l dist/index.html",
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "B2",
@@ -105,7 +105,7 @@
         "cssRefs": []
       },
       "repro": "grep the built dist/index.html for src/href/url() pointing at http(s)",
-      "ms": 23
+      "ms": 12
     },
     {
       "id": "B3",
@@ -116,7 +116,7 @@
       "evidence": "inline data:application/wasm=true, .wasm requests=0",
       "detail": null,
       "repro": "serve dist/ and watch the network for a .wasm request",
-      "ms": 13
+      "ms": 9
     },
     {
       "id": "B4",
@@ -124,13 +124,13 @@
       "name": "page works from file:// (frozen artifact)",
       "sev": "P0",
       "pass": true,
-      "evidence": "ready from file:///dist/index.html, drawCalls=313, consoleErrors=0, pageErrors=0, shots/02-file-url.png",
+      "evidence": "ready from file:///dist/index.html, drawCalls=315, consoleErrors=0, pageErrors=0, shots/02-file-url.png",
       "detail": {
         "consoleErrors": [],
         "pageErrors": []
       },
       "repro": "open dist/index.html via file:// in Chrome",
-      "ms": 2548
+      "ms": 2583
     },
     {
       "id": "L1",
@@ -138,7 +138,7 @@
       "name": "ready and load <= 8 s",
       "sev": "P0",
       "pass": true,
-      "evidence": "ready in 977 ms",
+      "evidence": "ready in 995 ms",
       "detail": null,
       "repro": "fresh page load on the served build",
       "ms": 0
@@ -172,7 +172,7 @@
         "foreign": []
       },
       "repro": "watch Network panel while loading",
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "L4",
@@ -183,7 +183,7 @@
       "evidence": "0 failed requests",
       "detail": null,
       "repro": "watch Network panel for red/failed entries",
-      "ms": 1
+      "ms": 0
     },
     {
       "id": "P1",
@@ -191,10 +191,10 @@
       "name": "fps >= 50 over 2 s (1440x900)",
       "sev": "P0",
       "pass": true,
-      "evidence": "rAF 60.2 fps (121 frames / 2.01 s), app counter 60, load 37.0/32 cores [loaded tolerance >=45]",
+      "evidence": "rAF 51.1 fps (103 frames / 2.02 s), app counter 60, load 44.8/32 cores [loaded tolerance >=45]",
       "detail": null,
       "repro": "run the app for 2 s at 1440x900 and count rAF frames",
-      "ms": 2013
+      "ms": 2021
     },
     {
       "id": "P2",
@@ -202,10 +202,10 @@
       "name": "draw calls < 500",
       "sev": "P1",
       "pass": true,
-      "evidence": "313 draw calls",
+      "evidence": "315 draw calls",
       "detail": null,
       "repro": "read renderer.info.render.calls in the main view",
-      "ms": 1
+      "ms": 2
     },
     {
       "id": "P3",
@@ -213,10 +213,10 @@
       "name": "triangles < 250k",
       "sev": "P1",
       "pass": true,
-      "evidence": "65,166 triangles",
+      "evidence": "65,756 triangles",
       "detail": null,
       "repro": "read renderer.info.render.triangles",
-      "ms": 10
+      "ms": 12
     },
     {
       "id": "P4",
@@ -224,10 +224,10 @@
       "name": "10 s soak: fps >= 50, draw calls stable, no errors",
       "sev": "P0",
       "pass": true,
-      "evidence": "sustained 60.1 fps over 10 s, per-second buckets 60.6,60,60,60,60,60,60,60,60,60 (min 60); app fps 60,60,60,60,60,60,60,60,60,60; calls 313-313; errors 0; load 39.4/32 cores; 11.0 s",
+      "evidence": "sustained 60.1 fps over 10 s, per-second buckets 61,60,60,60,60,60,60,60,60,60 (min 60); app fps 60,60,60,60,60,60,60,60,60,60; calls 315-315; errors 0; load 45.6/32 cores; 10.9 s",
       "detail": {
         "buckets": [
-          60.6,
+          61,
           60,
           60,
           60,
@@ -238,7 +238,7 @@
           60,
           60
         ],
-        "avgFps": 60.06,
+        "avgFps": 60.1,
         "retried": null,
         "appFps": [
           60,
@@ -253,22 +253,22 @@
           60
         ],
         "calls": [
-          313,
-          313,
-          313,
-          313,
-          313,
-          313,
-          313,
-          313,
-          313,
-          313
+          315,
+          315,
+          315,
+          315,
+          315,
+          315,
+          315,
+          315,
+          315,
+          315
         ],
         "errors": 0,
-        "load": 39.4404296875
+        "load": 45.60791015625
       },
       "repro": "leave the app running for 10 s and sample fps/drawCalls every second",
-      "ms": 11570
+      "ms": 11569
     },
     {
       "id": "W1",
@@ -332,7 +332,7 @@
         ]
       },
       "repro": "teleport to the centre of each of the six contract rooms and read state().room",
-      "ms": 1592
+      "ms": 1591
     },
     {
       "id": "W2",
@@ -358,7 +358,7 @@
           "expect": "BATHROOM",
           "got": "BATHROOM",
           "pos": [
-            0.91,
+            0.9,
             0,
             1.4
           ],
@@ -371,7 +371,7 @@
           "pos": [
             4.05,
             0,
-            1.31
+            1.3
           ],
           "ok": true
         },
@@ -393,13 +393,13 @@
           "pos": [
             -1.84,
             0,
-            3.33
+            3.34
           ],
           "ok": true
         }
       ],
       "repro": "reset, teleport near each doorway, hold W with the real keyboard until the room label changes",
-      "ms": 17684
+      "ms": 17693
     },
     {
       "id": "W3",
@@ -427,7 +427,7 @@
         "needle": true
       },
       "repro": "query qa.object(name) for each name required by docs/CONTRACT.md",
-      "ms": 7
+      "ms": 4
     },
     {
       "id": "W4",
@@ -455,7 +455,7 @@
         "plant_monstera": 8
       },
       "repro": "read qa.object(name).mass and compare with the contract mass table",
-      "ms": 1
+      "ms": 2
     },
     {
       "id": "W5",
@@ -463,7 +463,7 @@
       "name": ">= 120 dynamic objects",
       "sev": "P1",
       "pass": true,
-      "evidence": "177 dynamic bodies, 201 objects, 374 colliders",
+      "evidence": "177 dynamic bodies, 201 objects, 384 colliders",
       "detail": null,
       "repro": "read state().physics.dynamic",
       "ms": 1
@@ -477,7 +477,7 @@
       "evidence": "all positions finite",
       "detail": [],
       "repro": "iterate qa.objects() and check every coordinate is finite",
-      "ms": 1
+      "ms": 2
     },
     {
       "id": "W7",
@@ -488,7 +488,7 @@
       "evidence": "0 objects below y=-0.1",
       "detail": [],
       "repro": "iterate qa.objects() and look for y < -0.1",
-      "ms": 1
+      "ms": 2
     },
     {
       "id": "W8",
@@ -496,11 +496,11 @@
       "name": "new bath bottles + object counts (201 objects / 177 dynamic)",
       "sev": "P2",
       "pass": true,
-      "evidence": "201 objects / 177 dynamic / 24 static / 374 colliders; bath_bottle_1 0.35 kg @ 0.75,1.55,2.32, bath_bottle_2 0.3 kg @ 0.75,1.53,2.58",
+      "evidence": "201 objects / 177 dynamic / 24 static / 384 colliders; bath_bottle_1 0.35 kg @ 0.75,1.55,2.32, bath_bottle_2 0.3 kg @ 0.75,1.53,2.58",
       "detail": {
         "objects": 201,
         "dynamic": 177,
-        "colliders": 374,
+        "colliders": 384,
         "b1": {
           "mass": 0.35,
           "pos": [
@@ -527,10 +527,10 @@
       "name": "real W/S/A/D move the robot in 4 directions",
       "sev": "P0",
       "pass": true,
-      "evidence": "{\"KeyW\":{\"dx\":-0.018,\"dz\":-0.762,\"moved\":0.762},\"KeyS\":{\"dx\":0,\"dz\":0.77,\"moved\":0.77},\"KeyA\":{\"dx\":-0.716,\"dz\":0.066,\"moved\":0.719},\"KeyD\":{\"dx\":0.677,\"dz\":0.094,\"moved\":0.684}} (robot v2: 0.40 m/s, 2.0 s holds)",
+      "evidence": "{\"KeyW\":{\"dx\":-0.017,\"dz\":-0.755,\"moved\":0.755},\"KeyS\":{\"dx\":0,\"dz\":0.766,\"moved\":0.766},\"KeyA\":{\"dx\":-0.722,\"dz\":0.066,\"moved\":0.725},\"KeyD\":{\"dx\":0.683,\"dz\":0.094,\"moved\":0.69}} (robot v2: 0.40 m/s, 2.0 s holds)",
       "detail": null,
       "repro": "hold each of W/A/S/D for 2.0 s with real keyboard events",
-      "ms": 10671
+      "ms": 10692
     },
     {
       "id": "I2",
@@ -538,10 +538,10 @@
       "name": "Shift boost is faster than normal",
       "sev": "P1",
       "pass": true,
-      "evidence": "normal 0.771 m / 2.0 s (0.39 m/s), boost 1.008 m (0.50 m/s), ratio 1.31",
+      "evidence": "normal 0.766 m / 2.0 s (0.38 m/s), boost 1.015 m (0.51 m/s), ratio 1.32",
       "detail": null,
       "repro": "hold W for 2.0 s with and without Shift and compare distance",
-      "ms": 5448
+      "ms": 5437
     },
     {
       "id": "I3",
@@ -549,10 +549,10 @@
       "name": "mouse drag orbits the camera",
       "sev": "P1",
       "pass": true,
-      "evidence": "camera moved 1.328 m, quat delta 0.425",
+      "evidence": "camera moved 1.327 m, quat delta 0.425",
       "detail": null,
       "repro": "press LMB and drag 200x96 px across the viewport",
-      "ms": 1252
+      "ms": 1120
     },
     {
       "id": "I4",
@@ -563,7 +563,7 @@
       "evidence": "camera distance 1.853 m -> 1.228 m (delta -0.624 m)",
       "detail": null,
       "repro": "scroll the wheel over the canvas and read qa.cameraInfo()",
-      "ms": 926
+      "ms": 915
     },
     {
       "id": "I5",
@@ -576,8 +576,8 @@
         "chosen": {
           "name": "mug_white",
           "screen": {
-            "x": 879.9098813098717,
-            "y": 157.38538892432643
+            "x": 879.9038227879433,
+            "y": 157.43762908321176
           },
           "hover": {
             "found": true,
@@ -585,18 +585,18 @@
             "angle": 0,
             "robot": [
               -2.5982863903045654,
-              0.011935335993766782,
-              -1.7066221237182617
+              0.011999634504318235,
+              -1.7066223621368408
             ],
             "obj": [
               -2.878286361694336,
-              0.5152740478515625,
-              -1.7066221237182617
+              0.5152742266654968,
+              -1.7066223621368408
             ],
             "canReach": true,
             "screen": {
-              "x": 879.9098813098717,
-              "y": 157.38538892432643
+              "x": 879.9038227879433,
+              "y": 157.43762908321176
             }
           }
         },
@@ -609,10 +609,10 @@
         "heldState": {
           "pos": [
             -2.5982863903045654,
-            0.011935335993766782,
-            -1.7066221237182617
+            0.011935678720474241,
+            -1.7066223621368408
           ],
-          "yaw": 1.8405784188562018,
+          "yaw": 1.8473675477365208,
           "held": "mug_white",
           "mode": "third",
           "grounded": true
@@ -620,18 +620,18 @@
         "after": {
           "pos": [
             -2.5982863903045654,
-            0.011935335993766782,
-            -1.7066221237182617
+            0.011935678720474241,
+            -1.7066223621368408
           ],
-          "yaw": 1.8404510025801153,
+          "yaw": 1.847321318782769,
           "held": null,
           "mode": "third",
           "grounded": true
         },
-        "settleDrift": 3.209808353861871e-7
+        "settleDrift": 0
       },
       "repro": "teleport near a liftable object, put the real mouse cursor on it, LMB click twice",
-      "ms": 5172
+      "ms": 5011
     },
     {
       "id": "I9",
@@ -642,7 +642,7 @@
       "evidence": "max z 3.595 m (leaf at 3.78, body radius 0.155), room \"HALLWAY\"",
       "detail": null,
       "repro": "boost into the closed front door for 2.5 s",
-      "ms": 3399
+      "ms": 3420
     },
     {
       "id": "I6",
@@ -653,12 +653,12 @@
       "evidence": "final (-3.67, 0.00, -3.56), min z -3.56, max |x| 3.67 (bounds x±5.6 z±3.8)",
       "detail": {
         "final": [
-          -3.67049567985714,
-          0.0000999680729000807,
-          -3.56494771335565
+          -3.6705258216197763,
+          1.937733029588884e-9,
+          -3.5649477282204316
         ],
-        "minZ": -3.564949942054227,
-        "maxAbsX": 3.6704423421621324,
+        "minZ": -3.5649030955974013,
+        "maxAbsX": 3.6705188751220703,
         "samples": [
           [
             -3.62,
@@ -678,7 +678,7 @@
           [
             -3.65,
             0,
-            -2.2
+            -2.21
           ],
           [
             -3.67,
@@ -693,12 +693,12 @@
           [
             -3.67,
             0,
-            -2.35
+            -2.34
           ],
           [
             -3.67,
             0,
-            -2.41
+            -2.4
           ],
           [
             -3.67,
@@ -713,7 +713,7 @@
           [
             -3.67,
             0,
-            -2.58
+            -2.57
           ],
           [
             -3.67,
@@ -733,7 +733,7 @@
           [
             -3.67,
             0,
-            -2.81
+            -2.8
           ],
           [
             -3.67,
@@ -753,7 +753,7 @@
           [
             -3.67,
             0,
-            -3.04
+            -3.03
           ],
           [
             -3.67,
@@ -768,12 +768,12 @@
           [
             -3.67,
             0,
-            -3.21
+            -3.2
           ],
           [
             -3.67,
             0,
-            -3.27
+            -3.26
           ],
           [
             -3.67,
@@ -788,7 +788,7 @@
           [
             -3.67,
             0,
-            -3.43
+            -3.44
           ],
           [
             -3.67,
@@ -838,7 +838,7 @@
         ]
       },
       "repro": "boost into the south wall for 3.5 s and sample the robot position every 100 ms",
-      "ms": 4427
+      "ms": 4428
     },
     {
       "id": "I7",
@@ -849,7 +849,7 @@
       "evidence": "max x reached 5.365 m (wall interior 5.6, body radius ~0.155), final x 5.365",
       "detail": null,
       "repro": "boost at the east wall for 3.5 s and track the furthest x",
-      "ms": 4296
+      "ms": 4274
     },
     {
       "id": "I8",
@@ -860,7 +860,7 @@
       "evidence": "stopped at z=0.465 (wall interior face z=0.7), room=LIVING ROOM",
       "detail": null,
       "repro": "drive from the living room towards the solid z=0.7 partition for 3.0 s",
-      "ms": 3665
+      "ms": 3672
     },
     {
       "id": "G1",
@@ -868,7 +868,7 @@
       "name": "teleportNear(mug_white,0.33)+grabByName works",
       "sev": "P1",
       "pass": true,
-      "evidence": "near=[-2.6725615233919706,0,-1.9897772372844664], robotY=0.012, mugY=0.575, objDist=0.27 m, grab={\"ok\":true,\"reason\":null,\"held\":\"mug_white\"}, held=mug_white",
+      "evidence": "near=[-2.6725615233919706,0,-1.9897772372844664], robotY=0.012, mugY=0.584, objDist=0.23 m, grab={\"ok\":true,\"reason\":null,\"held\":\"mug_white\"}, held=mug_white",
       "detail": {
         "near": {
           "pos": [
@@ -892,22 +892,22 @@
         "held": "mug_white",
         "robot": [
           -2.6725614070892334,
-          0.011900035142898557,
-          -1.9897769689559937
+          0.011999902725219724,
+          -1.9897772073745728
         ],
         "mugBefore": [
           -2.878286361694336,
           0.5152747631072998,
-          -1.7066224813461304
+          -1.7066237926483154
         ],
         "mugAfter": [
-          -2.8368115425109863,
-          0.5750460028648376,
-          -1.7768597602844238
+          -2.8175346851348877,
+          0.5837915539741516,
+          -1.8095054626464844
         ],
-        "mugY": 0.5750460028648376,
-        "robotY": 0.011900035142898557,
-        "objDist": 0.2689086178138532,
+        "mugY": 0.5837915539741516,
+        "robotY": 0.011999902725219724,
+        "objDist": 0.23133342450802835,
         "hud": {
           "room": "LIVING ROOM",
           "target": "MAGAZINE · 300 g · OUT OF REACH",
@@ -916,7 +916,7 @@
         }
       },
       "repro": "qa.reset(); qa.teleportNear(\"mug_white\", 0.33); wait 600 ms; qa.grabByName(\"mug_white\")",
-      "ms": 1009
+      "ms": 1013
     },
     {
       "id": "G2",
@@ -941,7 +941,7 @@
         }
       },
       "repro": "grab the mug (hover + qa.grabByName) and read qa.hudText().held",
-      "ms": 917
+      "ms": 908
     },
     {
       "id": "G3",
@@ -949,10 +949,10 @@
       "name": "held object follows the robot while driving",
       "sev": "P1",
       "pass": true,
-      "evidence": "held mug_white->mug_white; robot moved 0.593 m, mug moved 0.591 m, mug-robot distance 0.63 m",
+      "evidence": "held mug_white->mug_white; robot moved 0.591 m, mug moved 0.590 m, mug-robot distance 0.66 m",
       "detail": null,
       "repro": "grab the mug, teleport to open floor, hold W for 0.9 s and compare mug/robot positions",
-      "ms": 2985
+      "ms": 2962
     },
     {
       "id": "G4",
@@ -960,10 +960,10 @@
       "name": "release drops the object and it settles",
       "sev": "P1",
       "pass": true,
-      "evidence": "held before=mug_white, grab={\"ok\":true}; carry y 0.617 -> floor y 0.047 (dropped 0.57 m); vertical rest |dy| 0.0211 m over 1 s; residual roll 0.061 m/s (rug roll allowed)",
+      "evidence": "held before=mug_white, grab={\"ok\":true}; carry y 0.640 -> floor y 0.052 (dropped 0.59 m); vertical rest |dy| 0.0000 m over 1 s; residual roll 0.000 m/s (rug roll allowed)",
       "detail": null,
       "repro": "grab the mug, qa.release(), wait 1.4 s, compare position over 0.6 s",
-      "ms": 4620
+      "ms": 4611
     },
     {
       "id": "G5",
@@ -974,7 +974,7 @@
       "evidence": "{\"g\":{\"ok\":false,\"reason\":\"too_heavy\",\"held\":null},\"held\":null}",
       "detail": null,
       "repro": "qa.teleportNear(\"sofa\", 0.5) then qa.grabByName(\"sofa\")",
-      "ms": 507
+      "ms": 509
     },
     {
       "id": "G6",
@@ -985,7 +985,7 @@
       "evidence": "static=true, grab={\"ok\":false,\"reason\":\"static\",\"held\":null}",
       "detail": null,
       "repro": "qa.grabByName(\"walls\") on the static architecture batch",
-      "ms": 2
+      "ms": 12
     },
     {
       "id": "G7",
@@ -996,7 +996,7 @@
       "evidence": "grab={\"ok\":true,\"reason\":null,\"held\":\"needle\"}, held=needle, pose=[-2.93254132270813,-2.062004566192627], needleFound=true",
       "detail": null,
       "repro": "place the robot 0.30 m from the needle, then qa.grabByName(\"needle\")",
-      "ms": 660
+      "ms": 667
     },
     {
       "id": "G8",
@@ -1007,7 +1007,7 @@
       "evidence": "laptop 1.6 kg vs arm 0.5 kg -> {\"ok\":false,\"reason\":\"too_heavy\",\"held\":null}",
       "detail": null,
       "repro": "qa.teleportNear(\"laptop\", 0.32) then qa.grabByName(\"laptop\")",
-      "ms": 806
+      "ms": 815
     },
     {
       "id": "G9",
@@ -1015,10 +1015,10 @@
       "name": "arm lifts the mug >= 0.04 m when it grabs",
       "sev": "P1",
       "pass": true,
-      "evidence": "grab={\"ok\":true,\"reason\":null,\"held\":\"mug_white\"}; mug y 0.515 -> 0.576 (rise 0.060 m)",
+      "evidence": "grab={\"ok\":true,\"reason\":null,\"held\":\"mug_white\"}; mug y 0.515 -> 0.584 (rise 0.069 m)",
       "detail": null,
       "repro": "grab the mug and measure the gripper carry lift after 0.7 s",
-      "ms": 1258
+      "ms": 1282
     },
     {
       "id": "G10",
@@ -1026,10 +1026,10 @@
       "name": "aim-responsive carry: held mug rises/lowers with aim",
       "sev": "P2",
       "pass": true,
-      "evidence": "grab={\"ok\":true,\"reason\":null,\"held\":\"mug_white\"}; mug y aim-high 0.626 vs aim-low 0.569 -> carry delta 0.057 m",
+      "evidence": "grab={\"ok\":true,\"reason\":null,\"held\":\"mug_white\"}; mug y aim-high 0.626 vs aim-low 0.579 -> carry delta 0.047 m",
       "detail": null,
       "repro": "grab the mug, keep aiming high then low inside the carry band and measure the carried mug height change",
-      "ms": 3972
+      "ms": 3985
     },
     {
       "id": "PH1",
@@ -1072,7 +1072,7 @@
           "found": true,
           "mass": 42,
           "robotDist": 0.5000000556938295,
-          "moved": 0.0001908263437862062
+          "moved": 0.00019470614233982366
         },
         {
           "name": "dining_table",
@@ -1086,11 +1086,11 @@
           "found": true,
           "mass": 26,
           "robotDist": 0.5000000732111918,
-          "moved": 0.0037491317015194273
+          "moved": 0.003746079671416368
         }
       ],
       "repro": "stand ~0.45-0.55 m from each heavy object, hover it, qa.action() once, measure displacement after 2 s",
-      "ms": 26677
+      "ms": 26765
     },
     {
       "id": "PH2",
@@ -1098,31 +1098,31 @@
       "name": "chair_1 (5.5 kg) push > 0.03 m",
       "sev": "P1",
       "pass": true,
-      "evidence": "mass 5.5 kg, robot 0.50 m away, hover=chair_1, displacement 0.1243 m",
+      "evidence": "mass 5.5 kg, robot 0.50 m away, hover=chair_1, displacement 0.1838 m",
       "detail": {
         "found": true,
         "target": "chair_1",
         "robot": [
-          2.22015118598938,
-          -4.708766937477904e-8,
-          -1.550451397895813
+          2.220003128051758,
+          -0.000015901923179628685,
+          -1.5654093027114868
         ],
         "before": [
-          1.7201511859893799,
-          0.4424790143966675,
-          -1.550451397895813
+          1.7200031280517578,
+          0.4909936189651489,
+          -1.5654094219207764
         ],
         "after": [
-          1.5967923402786255,
-          0.44247913360595703,
-          -1.5354081392288208
+          1.5423580408096313,
+          0.49099546670913696,
+          -1.518088459968567
         ],
-        "robotObjDist": 0.5,
-        "moved": 0.12427270193574992,
+        "robotObjDist": 0.5000000000000142,
+        "moved": 0.18383974124586114,
         "mass": 5.5
       },
       "repro": "stand ~0.45-0.55 m from chair_1, hover it, qa.action() once, measure displacement after 2 s",
-      "ms": 2678
+      "ms": 2681
     },
     {
       "id": "PH3",
@@ -1130,7 +1130,7 @@
       "name": "trash bin / laundry basket push > 0.03 m",
       "sev": "P1",
       "pass": true,
-      "evidence": "trash_bin(1.6kg):0.0626m, laundry_basket(1kg):0.9682m — threshold >0.03 m",
+      "evidence": "trash_bin(1.6kg):0.0626m, laundry_basket(1kg):0.8371m — threshold >0.03 m",
       "detail": [
         {
           "name": "trash_bin",
@@ -1144,11 +1144,11 @@
           "found": true,
           "mass": 1,
           "robotDist": 0.44999885561608416,
-          "moved": 0.9682091479774403
+          "moved": 0.837101924943061
         }
       ],
       "repro": "hover + qa.action() the trash bin and laundry basket from ~0.45 m, measure displacement",
-      "ms": 5364
+      "ms": 5365
     },
     {
       "id": "PH4",
@@ -1210,7 +1210,7 @@
         }
       ],
       "repro": "qa.reset(), wait 1.5 s, record 10 resting objects, wait 3 s, re-measure",
-      "ms": 4508
+      "ms": 4509
     },
     {
       "id": "PH5",
@@ -1270,7 +1270,7 @@
       "name": "qa.reset() restores robot spawn and objects",
       "sev": "P1",
       "pass": true,
-      "evidence": "spawn (-3.6,0,-1.2) restored delta 0.000 m; mug restored delta 0.000 m (had been moved 1.43 m); held=null",
+      "evidence": "spawn (-3.6,0,-1.2) restored delta 0.000 m; mug restored delta 0.000 m (had been moved 1.50 m); held=null",
       "detail": {
         "spawn": [
           -3.5999999046325684,
@@ -1279,18 +1279,18 @@
         ],
         "mugInit": [
           -2.878286361694336,
-          0.5152747631072998,
-          -1.7066236734390259
+          0.515274703502655,
+          -1.70662260055542
         ],
         "disturbed": [
-          -4.073684215545654,
-          0.0712803453207016,
-          -0.927635133266449
+          -4.052560329437256,
+          0.04795311018824577,
+          -0.7761157751083374
         ],
         "mug": [
           -2.8782858848571777,
-          0.5152740478515625,
-          -1.7066211700439453
+          0.5152750611305237,
+          -1.7066247463226318
         ],
         "robot": [
           -3.5999999046325684,
@@ -1299,11 +1299,11 @@
         ],
         "held": null,
         "robotDelta": 0,
-        "mugDelta": 0.0000026468757761924885,
-        "disturbedDelta": 1.4268143448650006
+        "mugDelta": 0.0000022270133128487355,
+        "disturbedDelta": 1.4982530839355237
       },
       "repro": "move robot + mug, then qa.reset() and compare with spawn/initial positions",
-      "ms": 3623
+      "ms": 3630
     },
     {
       "id": "H1",
@@ -1311,7 +1311,7 @@
       "name": "4 panels + minimap show live scene (not black)",
       "sev": "P0",
       "pass": true,
-      "evidence": "panels front lit 1.00/mean 104, right lit 1.00/mean 124, left lit 1.00/mean 126, back lit 1.00/mean 139; map lit 1.00/mean 148",
+      "evidence": "panels front lit 1.00/mean 104, right lit 1.00/mean 123, left lit 1.00/mean 126, back lit 1.00/mean 139; map lit 1.00/mean 148",
       "detail": {
         "rects": {
           "panels": [
@@ -1362,38 +1362,38 @@
         "panels": {
           "front": {
             "litRatio": 0.9997498540815476,
-            "mean": 103.56719197309542,
+            "mean": 104.20277106089664,
             "w": 179,
             "h": 134
           },
           "right": {
-            "litRatio": 0.9995830901359126,
-            "mean": 123.74034853664638,
+            "litRatio": 0.9993746352038689,
+            "mean": 122.51495316712527,
             "w": 179,
             "h": 134
           },
           "left": {
             "litRatio": 0.9999166180271826,
-            "mean": 125.9642291336613,
+            "mean": 125.72242141249062,
             "w": 179,
             "h": 134
           },
           "back": {
             "litRatio": 0.9999583090135913,
-            "mean": 139.3866700019456,
+            "mean": 138.80494177158897,
             "w": 179,
             "h": 134
           }
         },
         "map": {
-          "litRatio": 0.999537037037037,
-          "mean": 147.7779732510288,
+          "litRatio": 0.9994135802469136,
+          "mean": 148.41951646090536,
           "w": 180,
           "h": 180
         }
       },
       "repro": "qa.sampleHud() each of the 4 surround panels and the minimap",
-      "ms": 916
+      "ms": 912
     },
     {
       "id": "H2",
@@ -1401,18 +1401,18 @@
       "name": "robot hidden from the HUD feeds",
       "sev": "P1",
       "pass": true,
-      "evidence": "front panel mean: normal 100.90, robot forced visible 98.34 (delta +-2.56), restored 100.90; map delta 0.09",
+      "evidence": "front panel mean: normal 100.90, robot forced visible 98.34 (delta +-2.57), restored 100.90; map delta 0.09",
       "detail": {
         "normal": {
           "map": {
             "litRatio": 0.9996296296296296,
-            "mean": 147.32411522633745,
+            "mean": 147.49067901234568,
             "w": 180,
             "h": 180
           },
           "front": {
             "litRatio": 0.9999166180271826,
-            "mean": 100.90463881708774,
+            "mean": 100.90465271408321,
             "w": 179,
             "h": 134
           }
@@ -1420,13 +1420,13 @@
         "forced": {
           "map": {
             "litRatio": 0.9996296296296296,
-            "mean": 147.41641975308642,
+            "mean": 147.5801646090535,
             "w": 180,
             "h": 180
           },
           "front": {
             "litRatio": 1,
-            "mean": 98.34322799410768,
+            "mean": 98.33621001139554,
             "w": 179,
             "h": 134
           }
@@ -1434,23 +1434,23 @@
         "restored": {
           "map": {
             "litRatio": 0.9996296296296296,
-            "mean": 147.32411522633745,
+            "mean": 147.49067901234568,
             "w": 180,
             "h": 180
           },
           "front": {
             "litRatio": 0.9999166180271826,
-            "mean": 100.90463881708774,
+            "mean": 100.90465271408321,
             "w": 179,
             "h": 134
           }
         },
-        "frontDelta": -2.561410822980065,
+        "frontDelta": -2.568442702687676,
         "restoreDelta": 0,
-        "mapDelta": 0.09230452674896128
+        "mapDelta": 0.0894855967078172
       },
       "repro": "lock robot.group.visible=true for the HUD pass and diff the feed pixels vs normal",
-      "ms": 1521
+      "ms": 1518
     },
     {
       "id": "H3",
@@ -1463,25 +1463,25 @@
         "on": {
           "front": {
             "litRatio": 0.9999166180271826,
-            "mean": 100.90463881708774,
+            "mean": 100.90465271408321,
             "w": 179,
             "h": 134
           },
           "right": {
             "litRatio": 0.9993746352038689,
-            "mean": 126.62733816948776,
+            "mean": 126.62789404930653,
             "w": 179,
             "h": 134
           },
           "left": {
             "litRatio": 0.9999166180271826,
-            "mean": 125.6000444703855,
+            "mean": 125.60075321715445,
             "w": 179,
             "h": 134
           },
           "back": {
             "litRatio": 0.9999583090135913,
-            "mean": 138.17884043469803,
+            "mean": 138.1752828038578,
             "w": 179,
             "h": 134
           }
@@ -1531,7 +1531,7 @@
       "evidence": "main mean day 131.0 -> night 91.3 (30.3% change), state.night=true",
       "detail": null,
       "repro": "sample the main view, press L, sample again, press L to restore",
-      "ms": 2226
+      "ms": 2222
     },
     {
       "id": "H5",
@@ -1542,7 +1542,7 @@
       "evidence": "mode=first, camera 0.33 m from robot, main mean 94, back to third; shots/03-first-person.png",
       "detail": null,
       "repro": "press V, check cameraInfo()/state().robot.mode, screenshot, press V again",
-      "ms": 2219
+      "ms": 2275
     },
     {
       "id": "H6",
@@ -1584,7 +1584,7 @@
         }
       ],
       "repro": "teleport into each room and read qa.hudText().room",
-      "ms": 1831
+      "ms": 1834
     },
     {
       "id": "H7",
@@ -1592,7 +1592,7 @@
       "name": "target label shows mass + action (GRAB and PUSH)",
       "sev": "P1",
       "pass": true,
-      "evidence": "near mug: hover=mug_white canReach=true dist 0.28 m -> \"MUG WHITE · 320 g · GRAB\"; near chair_1: hover=chair_1 canReach=true dist 0.38 m -> \"CHAIR 1 · 5.5 kg · PUSH\"; far sofa (2.72 m) -> \"SOFA · 85 kg · OUT OF REACH\"",
+      "evidence": "near mug: hover=mug_white canReach=true dist 0.28 m -> \"MUG WHITE · 320 g · GRAB\"; near chair_1: hover=chair_1 canReach=true dist 0.35 m -> \"CHAIR 1 · 5.5 kg · PUSH\"; far sofa (2.72 m) -> \"SOFA · 85 kg · OUT OF REACH\"",
       "detail": {
         "grab": {
           "found": true,
@@ -1616,7 +1616,7 @@
             "hint": "WASD DRIVE · DRAG LOOK · CLICK GRAB · V/C/L"
           },
           "canReach": true,
-          "robotObjDist": 0.38000011444091797
+          "robotObjDist": 0.35009908700704984
         },
         "far": {
           "found": true,
@@ -1624,14 +1624,14 @@
           "hud": "SOFA · 85 kg · OUT OF REACH",
           "dist": 2.72,
           "cam": [
-            -0.9504192998558456,
+            -0.9487411875715712,
             1.4050220180581103,
-            0.1926668424709922
+            0.18120195745850742
           ]
         }
       },
       "repro": "hover a mug and chair_1 from arm range, then the sofa from far away, and read qa.hudText().target",
-      "ms": 3857
+      "ms": 11821
     },
     {
       "id": "H7b",
@@ -1642,14 +1642,14 @@
       "evidence": "closest approach 0.64 m, canReach(centre)=false, nearest pointer hit 0.667 m from shoulder, label \"SOFA · 85 kg · PUSH\" (expected SOFA · 85 kg · PUSH)",
       "detail": {
         "robot": [
-          -2.4910285472869873,
-          -0.000003567249623304125,
-          -3.399658203125
+          -2.4911422729492188,
+          -0.0000035488605499289783,
+          -3.3996665477752686
         ],
         "obj": [
-          -2.5000057220458984,
-          0.425997257232666,
-          -2.755377769470215
+          -2.5000054836273193,
+          0.4259972870349884,
+          -2.7553794384002686
         ],
         "dist": 0.64,
         "canReachCenter": false,
@@ -1657,13 +1657,13 @@
         "hud": "SOFA · 85 kg · PUSH",
         "hitDist": 0.667,
         "cam": [
-          -1.7355873175675045,
-          1.2527110793986578,
-          -3.600174603901691
+          -1.7357365453512168,
+          1.252711094299819,
+          -3.600316654310642
         ]
       },
       "repro": "drive against the sofa, hover it and read the target label",
-      "ms": 13809
+      "ms": 13792
     },
     {
       "id": "H8",
@@ -1679,7 +1679,7 @@
         "hint": "WASD DRIVE · DRAG LOOK · CLICK GRAB · V/C/L"
       },
       "repro": "read qa.hudText() and check hint/labels are short",
-      "ms": 2
+      "ms": 1
     },
     {
       "id": "H9",
@@ -1915,7 +1915,7 @@
         ]
       },
       "repro": "resize to 390x844, move the real mouse to the centre, read qa.hudRects() + DOM rects, screenshot",
-      "ms": 1657
+      "ms": 1656
     },
     {
       "id": "H9b",
@@ -2174,7 +2174,7 @@
         "feeds": {
           "front": {
             "litRatio": 0.9901030507091113,
-            "mean": 126.05298779036153,
+            "mean": 126.05342992211679,
             "w": 162,
             "h": 121
           }
@@ -2189,7 +2189,7 @@
       "name": "resize back to 1440x900 restores the layout",
       "sev": "P1",
       "pass": true,
-      "evidence": "viewport 1440x900; map x=1244 y=16 180x180; panels bottom-left=true; rAF fps 60.3/60.1; app fps 60; drawCalls 280; shots/07-resize-back-1440.png",
+      "evidence": "viewport 1440x900; map x=1244 y=16 180x180; panels bottom-left=true; rAF fps 60.4/60.1; app fps 60; drawCalls 282; shots/07-resize-back-1440.png",
       "detail": {
         "rects": {
           "panels": [
@@ -2240,25 +2240,25 @@
         "vw": 1440,
         "vh": 900,
         "stats": {
-          "calls": 280,
-          "triangles": 57682,
+          "calls": 282,
+          "triangles": 58272,
           "points": 0,
           "lines": 0
         },
         "fps": 60,
         "fps1": {
-          "fps": 60.30715341832065,
+          "fps": 60.408210551934154,
           "frames": 73,
-          "seconds": 1.2104700000286102
+          "seconds": 1.2084449999928475
         },
         "fps2": {
-          "fps": 60.09788545989843,
+          "fps": 60.12486204297699,
           "frames": 73,
-          "seconds": 1.214685000002384
+          "seconds": 1.214139999985695
         }
       },
       "repro": "setViewport back to 1440x900, re-read qa.hudRects(), measure sustained fps, screenshot",
-      "ms": 4139
+      "ms": 4176
     },
     {
       "id": "H11",
@@ -2291,7 +2291,7 @@
         "light": "DAY"
       },
       "repro": "inspect #hud-controls DOM: keycaps, arm badge, THIRD/ON/DAY badges",
-      "ms": 409
+      "ms": 406
     },
     {
       "id": "H12",
@@ -2302,7 +2302,7 @@
       "evidence": "W keycap: before=false held=true released=false; active keycaps while W held=[\"KeyW\"]; Shift held=true released=false",
       "detail": null,
       "repro": "hold W and Shift with the real keyboard and read the kbd.is-on classes",
-      "ms": 1225
+      "ms": 1224
     },
     {
       "id": "H13",
@@ -2346,7 +2346,7 @@
         }
       },
       "repro": "press V, C, L with the real keyboard and read #hud-view/#hud-360/#hud-light",
-      "ms": 2237
+      "ms": 2233
     },
     {
       "id": "H14",
@@ -2354,9 +2354,9 @@
       "name": "trajectory trail renders only on the minimap camera",
       "sev": "P1",
       "pass": true,
-      "evidence": "trail points 0 -> 13; mesh layer2=true, outline layer2=true; top cam layer2=true, front/back/left/right layer2=false/false/false/false",
+      "evidence": "trail points 0 -> 14; mesh layer2=true, outline layer2=true; top cam layer2=true, front/back/left/right layer2=false/false/false/false",
       "detail": {
-        "points": 13,
+        "points": 14,
         "meshMask": 4,
         "outlineMask": 4,
         "meshOnLayer2": true,
@@ -2369,7 +2369,7 @@
         "mainCamera": "third"
       },
       "repro": "drive 1.5 s and inspect window.__APP__.trail.points + layer masks on trail meshes and 360 cameras",
-      "ms": 2415
+      "ms": 2420
     },
     {
       "id": "H15",
@@ -2385,16 +2385,16 @@
         },
         "stick": {
           "pos": [
-            -3.6115528839291073,
-            0.007174822154920546,
-            -1.896850373595953
+            -3.6130586749641225,
+            0.00815197744590107,
+            -1.8951482996344566
           ],
           "active": true,
           "knob": "translate(0px, 34px)"
         },
-        "moved": 0.6969460869067401,
-        "stopDrift": 0.0021265242399954457,
-        "camMoved": 0.9506964480831054,
+        "moved": 0.6952708994864828,
+        "stopDrift": 0.0021284177710130517,
+        "camMoved": 0.9506965313238607,
         "tap": {
           "found": true,
           "held": "mug_white",
@@ -2403,7 +2403,7 @@
         }
       },
       "repro": "enable touch mode, drive with qa.touchJoy, look with qa.touchLook, grab/place with qa.touchTap",
-      "ms": 5511
+      "ms": 5509
     },
     {
       "id": "H16",
@@ -2488,7 +2488,7 @@
         }
       },
       "repro": "read #hud-controls .hud-row and verify HINT and RESET are separate keycap rows",
-      "ms": 2
+      "ms": 1
     },
     {
       "id": "H17",
@@ -2561,7 +2561,7 @@
         }
       },
       "repro": "inspect the map trail legend position and its is-hidden state when 360 is toggled",
-      "ms": 1533
+      "ms": 1544
     },
     {
       "id": "H18",
@@ -2569,25 +2569,25 @@
       "name": "third-person camera stays inside the apartment shell",
       "sev": "P1",
       "pass": true,
-      "evidence": "backed-south-wall: cam (-3.62,1.11,-3.45) inside dist 1.52 m, centre ray sofa, view mean 90 | backed-west-wall-bedroom: cam (-5.20,1.11,3.48) inside dist 1.52 m, centre ray bed, view mean 103 | teleportNear-sofa: cam (-2.51,0.34,-3.61) inside dist 0.36 m, centre ray sofa, view mean 69 | teleportNear-bed: cam (-5.21,0.90,1.99) inside dist 0.98 m, centre ray walls, view mean 102 | hallway-wall: cam (-0.58,0.82,-0.55) inside dist 1.85 m, centre ray coat_rack, view mean 137",
+      "evidence": "backed-south-wall: cam (-3.62,1.11,-3.45) inside dist 1.52 m, centre ray sofa, view mean 90 | backed-west-wall-bedroom: cam (-5.20,1.11,3.48) inside dist 1.52 m, centre ray bed, view mean 103 | teleportNear-sofa: cam (-2.51,0.34,-3.61) inside dist 0.36 m, centre ray sofa, view mean 69 | teleportNear-bed: cam (-5.21,0.90,1.99) inside dist 0.98 m, centre ray walls, view mean 101 | hallway-wall: cam (-0.58,0.82,-0.55) inside dist 1.85 m, centre ray coat_rack, view mean 137",
       "detail": [
         {
           "spot": "backed-south-wall",
           "pos": [
             -3.6249026430014704,
-            1.110182726550979,
-            -3.4458422913699294
+            1.1101827563532936,
+            -3.445842291369932
           ],
           "robot": [
             -2.5848519802093506,
-            -3.2186508180931384e-8,
+            -2.384185793236071e-9,
             -3.3848519325256348
           ],
-          "dist": 1.5224752749533441,
+          "dist": 1.5224752749533386,
           "inside": true,
           "main": {
-            "litRatio": 0.9558774038461538,
-            "mean": 89.60281650641025,
+            "litRatio": 0.9562259615384615,
+            "mean": 89.66268028846154,
             "w": 320,
             "h": 260
           },
@@ -2597,19 +2597,19 @@
           "spot": "backed-west-wall-bedroom",
           "pos": [
             -5.203416372790827,
-            1.110181355644254,
+            1.1101813407430976,
             3.482375301158828
           ],
           "robot": [
             -5.142426013946533,
-            -0.0000014030933380149158,
+            -0.0000014179944992087634,
             2.442324638366699
           ],
-          "dist": 1.5224752749534267,
+          "dist": 1.52247527495343,
           "inside": true,
           "main": {
             "litRatio": 0.993329326923077,
-            "mean": 102.9179046474359,
+            "mean": 102.94502003205129,
             "w": 320,
             "h": 260
           },
@@ -2618,16 +2618,16 @@
         {
           "spot": "teleportNear-sofa",
           "pos": [
-            -2.513454081635725,
-            0.3438322718565959,
-            -3.6137589353744195
+            -2.513454081635727,
+            0.34383227185100385,
+            -3.6137589353744115
           ],
           "robot": [
             -2.495656728744507,
             -0.0000029230117797873767,
             -3.495396614074707
           ],
-          "dist": 0.3640728307681923,
+          "dist": 0.3640728307629086,
           "inside": true,
           "main": {
             "litRatio": 0.8146754807692308,
@@ -2641,7 +2641,7 @@
           "spot": "teleportNear-bed",
           "pos": [
             -5.206418719487495,
-            0.8973691004459776,
+            0.8973691004459755,
             1.9859716156346636
           ],
           "robot": [
@@ -2649,11 +2649,11 @@
             -0.0000012540817260764392,
             2.383166790008545
           ],
-          "dist": 0.9817274867521475,
+          "dist": 0.9817274867521457,
           "inside": true,
           "main": {
-            "litRatio": 0.9995072115384616,
-            "mean": 101.62611778846154,
+            "litRatio": 0.9993870192307692,
+            "mean": 101.45432692307692,
             "w": 320,
             "h": 260
           },
@@ -2662,20 +2662,20 @@
         {
           "spot": "hallway-wall",
           "pos": [
-            -0.5800000059604646,
-            0.8235907412765635,
-            -0.5498206408327515
+            -0.5800000059604647,
+            0.823590711480434,
+            -0.549820640832748
           ],
           "robot": [
             -0.4000000059604645,
-            -0.000011669993400575951,
+            -0.000011699795722963646,
             1.100000023841858
           ],
-          "dist": 1.8527355875669547,
+          "dist": 1.8527355875697045,
           "inside": true,
           "main": {
-            "litRatio": 0.9784014423076923,
-            "mean": 137.07528846153846,
+            "litRatio": 0.9796274038461539,
+            "mean": 137.03751602564103,
             "w": 320,
             "h": 260
           },
@@ -2683,7 +2683,7 @@
         }
       ],
       "repro": "back the robot against outer walls / furniture, then check the camera stays inside the shell and the view is not a flat wall",
-      "ms": 5568
+      "ms": 5549
     },
     {
       "id": "H19",
@@ -2698,13 +2698,13 @@
         "halfWidth": 4.51,
         "map": {
           "litRatio": 0.9998456790123457,
-          "mean": 137.3566255144033,
+          "mean": 137.41991769547326,
           "w": 180,
           "h": 180
         }
       },
       "repro": "read the top camera fov/height and the minimap sample after reset",
-      "ms": 704
+      "ms": 711
     },
     {
       "id": "H20",
@@ -2715,7 +2715,7 @@
       "evidence": "idle 0xffa22a, move 0x53e08a, boost 0x39d7ff, held 0x3f6bff (held=mug_white), push 0xff5222 (found=true) — want 0xffa22a/0x53e08a/0x39d7ff/0x3f6bff/0xff5222",
       "detail": null,
       "repro": "read robot.model.ledMaterial.emissive while idle, driving, boosting, holding and pushing",
-      "ms": 9969
+      "ms": 9953
     },
     {
       "id": "A1",
@@ -2723,10 +2723,10 @@
       "name": "grab while driving, release while moving",
       "sev": "P1",
       "pass": true,
-      "evidence": "grab={\"ok\":true,\"reason\":null,\"held\":\"mug_white\"}; after drive+release held=null, robot (-3.25, 0.01, -1.20), mug y=0.048, errors=0",
+      "evidence": "grab={\"ok\":true,\"reason\":null,\"held\":\"mug_white\"}; after drive+release held=null, robot (-3.22, 0.01, -1.40), mug y=0.515, errors=0",
       "detail": null,
       "repro": "grab the mug, boost forward while clicking to release",
-      "ms": 3300
+      "ms": 3280
     },
     {
       "id": "A2",
@@ -2737,7 +2737,7 @@
       "evidence": "target before click=null, held after=null, errors 0->0",
       "detail": null,
       "repro": "first-person mode, look at the ceiling, click the centre of the screen",
-      "ms": 1011
+      "ms": 1007
     },
     {
       "id": "A3",
@@ -2745,10 +2745,10 @@
       "name": "spam grab/place 12x does not break physics",
       "sev": "P1",
       "pass": true,
-      "evidence": "held=null, mug (-3.54, 0.05, -1.74), NaN=0, errors=0, dynamic=177",
+      "evidence": "held=null, mug (-2.80, 0.52, -1.70), NaN=0, errors=0, dynamic=177",
       "detail": null,
       "repro": "qa.action() 12 times in quick succession while hovering the mug",
-      "ms": 2360
+      "ms": 2369
     },
     {
       "id": "A4",
@@ -2759,7 +2759,7 @@
       "evidence": "sofa (-2.50, 0.43, -2.76) -> (-2.50, 0.43, -2.75), moved 0.001 m, errors=0",
       "detail": null,
       "repro": "push the sofa 3 times from 0.9 m away and check it stays inside the shell",
-      "ms": 3364
+      "ms": 3371
     },
     {
       "id": "A5",
@@ -2767,10 +2767,10 @@
       "name": "driving into furniture does not launch it or the robot",
       "sev": "P1",
       "pass": true,
-      "evidence": "robot (-2.58, 0.01, -2.11), sofa moved 0.000 m, errors=0",
+      "evidence": "robot (-2.57, 0.01, -2.11), sofa moved 0.000 m, errors=0",
       "detail": null,
       "repro": "drive into the sofa for 2.6 s and check positions/velocities stay sane",
-      "ms": 3618
+      "ms": 3622
     },
     {
       "id": "A6",
@@ -2778,10 +2778,10 @@
       "name": "rapid view/surround/night toggles do not break the app",
       "sev": "P1",
       "pass": true,
-      "evidence": "ready=true, mode=first, night=true, surround=false, errors=0, rAF fps after 59.9/60.7 (load 37.7/32) [loaded tolerance >=40], calls 231",
+      "evidence": "ready=true, mode=first, night=true, surround=false, errors=0, rAF fps after 60.3/60.1 (load 38.6/32) [loaded tolerance >=40], calls 231",
       "detail": null,
       "repro": "press V/C/L three times each in quick succession, then measure fps",
-      "ms": 4645
+      "ms": 4626
     },
     {
       "id": "A7",
@@ -2792,7 +2792,7 @@
       "evidence": "robot moved 0.626 m while resizing; mid-resize overflow=0, errors 0->0, fps 60, map x=1244",
       "detail": null,
       "repro": "hold W, resize to 390x844, resize back to 1440x900, release W",
-      "ms": 2328
+      "ms": 2319
     },
     {
       "id": "L5",

@@ -597,6 +597,25 @@ function buildDiningTable(ctx, shadows) {
   return obj;
 }
 
+function addChairDrape(b, mat, { z, topY, width, drop, thick = 0.012, sideOffset = 0.04 }) {
+  const n = 8;
+  const step = width / n;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < n; i++) {
+      const u = -width / 2 + step * (i + 0.5);
+      const wave = Math.sin(i * 2.05 + side * 0.7) * 0.005;
+      const dropH = drop * (0.94 + 0.06 * Math.sin(i * 1.37 + side));
+      const off = side * (sideOffset + wave);
+      b.box(mat, step * 1.02, thick, dropH, [u, topY - dropH / 2 + 0.012, z + off]);
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    const u = -width / 2 + step * (i + 0.5);
+    const wave = Math.sin(i * 1.6) * 0.005;
+    b.box(mat, step * 1.03, 0.018, 0.06, [u, topY + 0.012 + wave, z]);
+  }
+}
+
 function buildChair(ctx, name, pos, yaw, shadows) {
   const b = new Batch(ctx, name);
   const wood = variant(ctx, 'woodLight', { color: 0xb2906a });
@@ -612,9 +631,17 @@ function buildChair(ctx, name, pos, yaw, shadows) {
   b.box(wood, 0.4, 0.04, 0.09, [0, seatY + 0.44, -0.2]);
   b.box(wood, 0.4, 0.04, 0.05, [0, seatY + 0.27, -0.2]);
   b.box(wood, 0.4, 0.02, 0.04, [0, seatY + 0.12, -0.19]);
+  if (name === 'chair_1') {
+    const shirt = variant(ctx, 'cotton', { color: 0xc2b8a2 });
+    addChairDrape(b, shirt, { z: -0.2, topY: 0.935, width: 0.3, drop: 0.26, sideOffset: 0.04 });
+  }
+  // Accurate seat, backrest, and 4 leg colliders; felt-pad friction + angular damping keep
+  // pushed chairs sliding smoothly upright instead of tipping onto the robot.
   b.colliderBox(0.44, 0.44, 0.075, [0, seatY + 0.0175, 0]);
-  b.colliderBox(0.44, 0.05, 0.44, [0, seatY + 0.28, -0.2]);
-  b.colliderBox(0.4, 0.4, 0.4, [0, seatY / 2, 0]);
+  b.colliderBox(0.44, 0.05, 0.46, [0, seatY + 0.25, -0.2]);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    b.colliderBox(0.042, 0.042, seatY, [sx * 0.185, seatY / 2, sz * 0.185]);
+  }
   const obj = b.finish({
     name,
     pos,
@@ -624,8 +651,11 @@ function buildChair(ctx, name, pos, yaw, shadows) {
     room: 'kitchen',
     tags: ['furniture', 'seat'],
     grabbable: false,
+    friction: 0.32,
+    linearDamping: 0.45,
+    angularDamping: 2.2,
+    restitution: 0,
   });
-  shadows.add(pos[0], pos[2], 0.6, 0.6, { y: 0.004 });
   return obj;
 }
 
@@ -1243,6 +1273,8 @@ function buildDeskChair(ctx, shadows) {
   b.box(fab, 0.46, 0.44, 0.09, [0, 0.46, 0]);
   b.box(fab, 0.44, 0.1, 0.5, [0, 0.72, -0.2], [-0.12, 0, 0]);
   b.box(metal, 0.05, 0.05, 0.12, [0, 0.53, -0.19]);
+  const hoodie = variant(ctx, 'cotton', { color: 0x6a7076 });
+  addChairDrape(b, hoodie, { z: -0.2, topY: 0.96, width: 0.32, drop: 0.3, sideOffset: 0.075 });
   b.colliderBox(0.46, 0.44, 0.1, [0, 0.46, 0]);
   b.colliderBox(0.46, 0.12, 0.5, [0, 0.72, -0.2]);
   b.colliderCyl(0.3, 0.06, [0, 0.03, 0]);
@@ -1254,8 +1286,11 @@ function buildDeskChair(ctx, shadows) {
     room: 'study',
     tags: ['furniture', 'seat'],
     grabbable: false,
+    friction: 0.35,
+    linearDamping: 0.45,
+    angularDamping: 2.0,
+    restitution: 0,
   });
-  shadows.add(SURFACES.deskChair.x, SURFACES.deskChair.z, 0.72, 0.72, { y: 0.004 });
   return obj;
 }
 

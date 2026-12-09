@@ -18,7 +18,9 @@ const Q3_MIN = ROBOT_DIMS.elbowMin;
 const Q3_MAX = ROBOT_DIMS.elbowMax;
 const JOINT_SPEED = ROBOT_DIMS.jointSpeed; // rad/s
 const MAX_POS_ERR = 0.16; // joint drift correction threshold (m)
-const CARRY_LIFT = 0.045; // m — visible pick-up lift after the joint is created
+const CARRY_LIFT = 0.055; // m — visible pick-up lift after the joint is created
+const CARRY_FLOOR_CLEAR = 0.065; // m — minimum floor clearance under carried low objects
+const BODY_CLEAR_PAD = 0.04; // m — minimum gap between robot bumper and carried object
 const CARRY_CLEAR_RADIUS = 0.05; // m — probe radius keeping the carried object out of furniture
 const CARRY_AIM_BAND = 0.35; // m — aim heights within this of the object's grab height drive the carry
 const CARRY_AIM_MAX = 0.28; // m — maximum carry height change from the aim
@@ -89,6 +91,7 @@ export function createArm({ ctx, model, group, body = null, reach = ROBOT_DIMS.r
     relQuat: new THREE.Quaternion(),
     frozenLocal: new THREE.Vector3(),
     carryBase: new THREE.Vector3(),
+    carryMinBaseR: 0.22,
     objGrabLocalY: 0,
     carryAimDelta: 0,
     time: 0,
@@ -117,9 +120,24 @@ export function createArm({ ctx, model, group, body = null, reach = ROBOT_DIMS.r
 
   // Solve IK for a robot-local point. Returns target joint angles.
   function solve(local) {
-    const dx = local.x - shoulderLocal.x;
-    const dy = local.y - shoulderLocal.y;
-    const dz = local.z - shoulderLocal.z;
+    let lx = local.x;
+    let ly = local.y;
+    let lz = local.z;
+    // Prevent the arm end-effector from dipping inside the robot's own cylindrical base.
+    const baseR = Math.hypot(lx, lz);
+    const bodyKeepoutR = ROBOT_DIMS.colliderRadius + 0.025;
+    if (ly < ROBOT_DIMS.baseTop + 0.035 && baseR < bodyKeepoutR) {
+      if (baseR > 1e-4) {
+        const sc = bodyKeepoutR / baseR;
+        lx *= sc;
+        lz *= sc;
+      } else {
+        lz = -bodyKeepoutR;
+      }
+    }
+    const dx = lx - shoulderLocal.x;
+    const dy = ly - shoulderLocal.y;
+    const dz = lz - shoulderLocal.z;
 
     // Base yaw: 0 rad points the arm along +Z (robot backwards), PI = forward (-Z).
     const az = Math.atan2(dx, dz);
@@ -272,12 +290,20 @@ export function createArm({ ctx, model, group, body = null, reach = ROBOT_DIMS.r
     let tx = shoulderLocal.x + hx;
     let ty = shoulderLocal.y + dy;
     let tz = shoulderLocal.z + hz;
-    // Pull the target back toward the shoulder while it sits inside geometry.
+    // Pull the target back toward the shoulder while it sits inside external geometry,
+    // without ever pulling the carried object inside the robot's own bumper cylinder.
     _cb.set(tx, ty, tz);
     for (let i = 0; i < 5; i++) {
       _cc.copy(_cb).applyMatrix4(group.matrixWorld);
       if (!pointBlocked(_cc)) break;
-      _cb.lerp(shoulderLocal, 0.18);
+      const prevX = _cb.x;
+      const prevZ = _cb.z;
+      _cb.lerp(shoulderLocal, 0.16);
+      if (Math.hypot(_cb.x, _cb.z) < state.carryMinBaseR) {
+        _cb.x = prevX;
+        _cb.z = prevZ;
+        _cb.y = Math.min(shoulderLocal.y + reach * 0.65, _cb.y + 0.035);
+      }
     }
     return _cd.set(_cb.x, _cb.y, _cb.z);
   }
@@ -417,9 +443,24 @@ export function createArm({ ctx, model, group, body = null, reach = ROBOT_DIMS.r
       return { ok: false, reason: 'out_of_reach' };
     }
 
-    // Snap the arm onto the object so the gripper physically reaches it.
+    // Measure the object's size so the gripper fingers straddle the outside of the object
+    // and the wrist/palm stays clear instead of sinking into larger items like an onion.
+    const dims = measureObjectDims(obj);
     const local = group.worldToLocal(_b.copy(objPos));
-    const sol = solve(local);
+    const sx = local.x - shoulderLocal.x;
+    const sy = local.y - shoulderLocal.y;
+    const sz = local.z - shoulderLocal.z;
+    const sDist = Math.hypot(sx, sy, sz);
+    const palmOffset = Math.min(Math.max(0, dims.radius - 0.018), Math.max(0, sDist - 0.08));
+    const gripTarget = local.clone();
+    if (sDist > 1e-4 && palmOffset > 0) {
+      gripTarget.x -= (sx / sDist) * palmOffset;
+      gripTarget.y -= (sy / sDist) * palmOffset;
+      gripTarget.z -= (sz / sDist) * palmOffset;
+    }
+
+    // Snap the arm onto the grasp pose so the gripper physically wraps the object.
+    const sol = solve(gripTarget);
     state.target.baseYaw = sol.baseYaw;
     state.target.q2 = sol.q2;
     state.target.q3 = sol.q3;
@@ -427,22 +468,40 @@ export function createArm({ ctx, model, group, body = null, reach = ROBOT_DIMS.r
     applyPose();
     writeGripperBody(true);
 
-    // Freeze the carry target in robot-local space. A pick-up should be visible:
-    // pull the object slightly toward the body (so the arm is no longer at full
-    // extension) and raise it clear of the surface it was resting on.
-    const clampedLocal = _a.copy(objPos);
-    group.worldToLocal(clampedLocal);
+    // Freeze the carry target in robot-local space: pull slightly toward the body while
+    // maintaining bumper clearance for low objects, and lift clear of the floor or table.
+    const clampedLocal = _a.copy(gripTarget);
     let dxL = clampedLocal.x - shoulderLocal.x;
     let dyL = clampedLocal.y - shoulderLocal.y;
     let dzL = clampedLocal.z - shoulderLocal.z;
     const h = Math.hypot(dxL, dzL);
-    const pull = Math.min(0.1, Math.max(0, h - 0.06));
+    const lowObj = local.y < ROBOT_DIMS.baseTop + 0.12;
+    const pull = lowObj ? Math.min(0.06, Math.max(0, h - 0.14)) : Math.min(0.1, Math.max(0, h - 0.06));
     const hs = h > 1e-5 ? (h - pull) / h : 0;
     dxL *= hs;
     dzL *= hs;
     let fx = shoulderLocal.x + dxL;
     let fy = shoulderLocal.y + dyL + CARRY_LIFT;
     let fz = shoulderLocal.z + dzL;
+    // Keep low carried objects clear of the robot's cylindrical bumper.
+    const minBaseR = lowObj ? ROBOT_DIMS.colliderRadius + dims.radius + BODY_CLEAR_PAD : 0.08;
+    state.carryMinBaseR = minBaseR;
+    if (lowObj) {
+      const curBaseR = Math.hypot(fx, fz);
+      if (curBaseR < minBaseR) {
+        if (curBaseR > 1e-4) {
+          const sc = minBaseR / curBaseR;
+          fx *= sc;
+          fz *= sc;
+        } else {
+          fz = -minBaseR;
+        }
+      }
+    }
+    // Keep low floor objects lifted cleanly off the floor tiles.
+    if (local.y < 0.16) {
+      fy = Math.max(fy, dims.halfY + CARRY_FLOOR_CLEAR + palmOffset * 0.5);
+    }
     const ddx = fx - shoulderLocal.x;
     const ddy = fy - shoulderLocal.y;
     const ddz = fz - shoulderLocal.z;
@@ -455,7 +514,7 @@ export function createArm({ ctx, model, group, body = null, reach = ROBOT_DIMS.r
     }
     state.frozenLocal.set(fx, fy, fz);
     state.carryBase.copy(state.frozenLocal);
-    state.objGrabLocalY = clampedLocal.y;
+    state.objGrabLocalY = local.y;
     state.carryAimDelta = 0;
 
 
@@ -508,19 +567,26 @@ export function createArm({ ctx, model, group, body = null, reach = ROBOT_DIMS.r
     return { ok: true };
   }
 
-  // Finger opening just wide enough to straddle the held object (50-90 mm class).
-  function measureGripX(obj) {
-    let half = 0.03;
+  function measureObjectDims(obj) {
+    let radius = 0.03;
+    let halfY = 0.03;
     try {
       if (obj.mesh) {
         const box = new THREE.Box3().setFromObject(obj.mesh);
         const size = box.getSize(_b);
-        half = Math.max(size.x, size.z) * 0.5;
+        radius = Math.max(size.x, size.z) * 0.5;
+        halfY = size.y * 0.5;
       }
     } catch {
       /* fall back */
     }
-    return clamp(half + 0.006, ROBOT_DIMS.gripClosed, ROBOT_DIMS.gripOpen);
+    return { radius: clamp(radius, 0.008, 0.14), halfY: clamp(halfY, 0.005, 0.16) };
+  }
+
+  // Finger opening just wide enough to straddle the held object without clipping inside it.
+  function measureGripX(obj) {
+    const { radius } = measureObjectDims(obj);
+    return clamp(radius + 0.005, ROBOT_DIMS.gripClosed, ROBOT_DIMS.gripOpen);
   }
 
   function snapHeldToGripper() {

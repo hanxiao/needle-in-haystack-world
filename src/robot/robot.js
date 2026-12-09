@@ -339,10 +339,11 @@ export function createRobot(ctx, opts = {}) {
     for (const rec of _pushed.values()) {
       try {
         const t = rec.body.translation();
-        let py = t.y;
+        // Apply push impulses low (below centre of mass) so chairs and boxes slide smoothly
+        // across the floor rather than flipping over onto the robot.
+        let py = Math.min(t.y, 0.24);
         if (rec.witness) {
-          // Clamp the contact height near the body centre to avoid tipping tall objects.
-          py = clamp(rec.witness.y, t.y - 0.1, t.y + 0.1);
+          py = clamp(rec.witness.y, 0.06, Math.min(t.y, 0.26));
         }
         rec.body.applyImpulseAtPoint(
           { x: dirX * rec.j, y: 0, z: dirZ * rec.j },

@@ -43,8 +43,8 @@ export const ROBOT_DIMS = {
   // Folded / idle arm pose (angles in the arm plane)
   park: { shoulder: 0.0, elbow: -0.21 },
   // Gripper opening (metres, finger centre offset from the wrist axis)
-  gripClosed: 0.03,
-  gripOpen: 0.05,
+  gripClosed: 0.028,
+  gripOpen: 0.068,
 };
 
 const TAU = Math.PI * 2;
@@ -339,17 +339,23 @@ function buildArm(mats) {
   addShadows(palm);
   gripper.add(palm);
 
-  const fingerGeo = rounded(0.008, 0.02, 0.036, 2, 0.0035);
-  const tipGeo = rounded(0.008, 0.016, 0.01, 2, 0.003);
+  // Sliding rail crossbar so the fingers stay visually attached at wider openings.
+  const gripRail = new THREE.Mesh(rounded(0.142, 0.012, 0.012, 2, 0.004), mats.metalDark);
+  gripRail.position.z = 0.016;
+  addShadows(gripRail);
+  gripper.add(gripRail);
+
+  const fingerGeo = rounded(0.008, 0.02, 0.044, 2, 0.0035);
+  const tipGeo = rounded(0.008, 0.016, 0.012, 2, 0.003);
   const fingerL = new THREE.Mesh(fingerGeo, mats.rubber);
   const fingerR = new THREE.Mesh(fingerGeo, mats.rubber);
   const tipL = new THREE.Mesh(tipGeo, mats.accent);
   const tipR = new THREE.Mesh(tipGeo, mats.accent);
   for (const m of [fingerL, fingerR, tipL, tipR]) addShadows(m);
-  fingerL.position.z = 0.032;
-  fingerR.position.z = 0.032;
-  tipL.position.z = 0.055;
-  tipR.position.z = 0.055;
+  fingerL.position.z = 0.038;
+  fingerR.position.z = 0.038;
+  tipL.position.z = 0.064;
+  tipR.position.z = 0.064;
   gripper.add(fingerL, fingerR, tipL, tipR);
 
   let gripX = ROBOT_DIMS.gripOpen;

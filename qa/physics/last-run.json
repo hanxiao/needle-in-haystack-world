@@ -1,7 +1,7 @@
 {
  "label": "current",
- "url": "http://127.0.0.1:60165/",
- "elapsed": "137.0",
+ "url": "http://127.0.0.1:51752/",
+ "elapsed": "137.1",
  "verdict": "SHIP",
  "counts": {
   "PASS": 58,
@@ -10,18 +10,16 @@
  },
  "build": {
   "dir": "dist",
-  "url": "http://127.0.0.1:60165/",
-  "bytes": 5285955,
-  "sha256": "cba44daa0bd5a956fbd612e223878b742b6cdd9ff647afab81f4383e3462fa09",
-  "gitHead": "bcd8d1e",
+  "url": "http://127.0.0.1:51752/",
+  "bytes": 5287185,
+  "sha256": "cca8b95e2dc8348e0533df63c30def2d4f3273a119b44d4a4077137b00c8b558",
+  "gitHead": "1e6b4de",
   "gitDirty": [
-   "M src/main.js",
-   " M src/player/bridge.js",
-   " M src/robot/arm.js",
+   "M src/robot/arm.js",
    " M src/robot/model.js",
    " M src/robot/robot.js",
-   " M src/styles.css",
-   " M src/ui/hud.js"
+   " M src/world/clutter.js",
+   " M src/world/furniture.js"
   ],
   "label": "current"
  },
@@ -64,14 +62,14 @@
   {
    "gate": "A6 steady fps >= 50 @1440x900",
    "status": "PASS",
-   "evidence": "60.5 fps measured (engine 60.0); drawCalls=313",
+   "evidence": "60.5 fps measured (engine 60.0); drawCalls=315",
    "sev": "P2",
    "detail": null
   },
   {
    "gate": "A7 draw calls <= 450",
    "status": "PASS",
-   "evidence": "drawCalls=313 triangles=65166",
+   "evidence": "drawCalls=315 triangles=65756",
    "sev": "P2",
    "detail": null
   },
@@ -92,7 +90,7 @@
   {
    "gate": "B3 simulation runs at fixed 60 Hz",
    "status": "PASS",
-   "evidence": "59.96 physics steps/s over 2001 ms (120 steps, 60.0 fps)",
+   "evidence": "60.00 physics steps/s over 2000 ms (120 steps, 60.0 fps)",
    "sev": "P0",
    "detail": null
   },
@@ -127,7 +125,7 @@
   {
    "gate": "B8 friction in (0,1.2] and restitution in [0,1]",
    "status": "PASS",
-   "evidence": "234 dynamic colliders; badFriction=0, badRestitution=0",
+   "evidence": "246 dynamic colliders; badFriction=0, badRestitution=0",
    "sev": "P2",
    "detail": null
   },
@@ -253,7 +251,7 @@
   {
    "gate": "D3 robot cannot drive through walls (4 sides, 2 s boost)",
    "status": "PASS",
-   "evidence": "north (z-): end (-3, -3.565) moved 0.125 m; south (z+): end (-3, 3.093) moved 0.093 m; west (x-): end (-5.04, -1) moved 0.14 m; east (x+): end (5.365, -1) moved 0.465 m",
+   "evidence": "north (z-): end (-3, -3.565) moved 0.125 m; south (z+): end (-3, 3.066) moved 0.066 m; west (x-): end (-5.039, -1) moved 0.139 m; east (x+): end (5.365, -1) moved 0.465 m",
    "sev": "P1",
    "detail": null
   },
@@ -274,21 +272,21 @@
   {
    "gate": "E1 heavy furniture displacement < 0.01 m (2 s boost)",
    "status": "PASS",
-   "evidence": "sofa 0.0000m, bed 0.0000m, wardrobe 0.0000m, fridge 0.0001m, bookshelf 0.0002m, dining_table 0.0003m, desk 0.0004m",
+   "evidence": "sofa 0.0000m, bed 0.0000m, wardrobe 0.0000m, fridge 0.0000m, bookshelf 0.0006m, dining_table 0.0003m, desk 0.0004m",
    "sev": "P1",
    "detail": null
   },
   {
    "gate": "E1b armchair 21 kg (ROBOT_SPEC lists < 0.01 m)",
    "status": "PASS",
-   "evidence": "armchair 0.0013m — mission push list excludes armchair; ROBOT_SPEC line 39 includes it",
+   "evidence": "armchair 0.0016m — mission push list excludes armchair; ROBOT_SPEC line 39 includes it",
    "sev": "P3",
    "detail": null
   },
   {
    "gate": "E2 light objects pushable > 0.03 m (2 s boost)",
    "status": "PASS",
-   "evidence": "chair_1 0.934m, study_box_1 0.089m, study_box_2 0.106m, trash_bin 0.293m, laundry_basket 0.777m",
+   "evidence": "chair_1 0.816m, study_box_1 0.089m, study_box_2 0.129m, trash_bin 0.293m, laundry_basket 0.761m",
    "sev": "P1",
    "detail": null
   },
@@ -323,7 +321,7 @@
   {
    "gate": "F4 mug 0.32 kg on coffee table accepted from floor",
    "status": "PASS",
-   "evidence": "mug y=0.5154008269309998, robot drove 0.457 m to table, shoulder→mug=0.269 m, canReach=true, grab={\"ok\":true,\"reason\":null,\"held\":\"mug_white\"}",
+   "evidence": "mug y=0.5153814554214478, robot drove 0.456 m to table, shoulder→mug=0.269 m, canReach=true, grab={\"ok\":true,\"reason\":null,\"held\":\"mug_white\"}",
    "sev": "P1",
    "detail": null
   },
@@ -344,21 +342,21 @@
   {
    "gate": "F7 grab creates fixed joint; held object follows the robot",
    "status": "PASS",
-   "evidence": "joints held=1, after release=0; carried: robot moved 0.64 m, mug moved 0.669 m, still held=mug_white",
+   "evidence": "joints held=1, after release=0; carried: robot moved 0.64 m, mug moved 0.668 m, still held=mug_white",
    "sev": "P2",
    "detail": null
   },
   {
    "gate": "F7b aim up raises the held mug (aim-responsive carry)",
    "status": "PASS",
-   "evidence": "mug on table 0.515 m -> carried to open floor 0.498 m (carry lift -0.017 m) -> 0.585 m with aim held up (aim-up lift 0.087 m, total 0.07 m)",
+   "evidence": "mug on table 0.515 m -> carried to open floor 0.502 m (carry lift -0.013 m) -> 0.551 m with aim held up (aim-up lift 0.049 m, total 0.035 m)",
    "sev": "P2",
    "detail": null
   },
   {
    "gate": "F8 released mug lands on surface, no fall-through",
    "status": "PASS",
-   "evidence": "released from y=0.585 m, final y=0.057 m, held cleared=true",
+   "evidence": "released from y=0.551 m, final y=0.194 m, held cleared=true",
    "sev": "P2",
    "detail": null
   },
@@ -372,7 +370,7 @@
   {
    "gate": "B16b robot visual base/height ~350 x 380 mm",
    "status": "PASS",
-   "evidence": "visual bbox 334 mm wide x 395 mm tall (spec base Ø350 / total 380); bbox includes arm + mast",
+   "evidence": "visual bbox 334 mm wide x 403 mm tall (spec base Ø350 / total 380); bbox includes arm + mast",
    "sev": "P3",
    "detail": null
   },
@@ -386,7 +384,7 @@
   {
    "gate": "G1 spawn interpenetration <= 2 mm (QA gate 5)",
    "status": "PASS",
-   "evidence": "deepest contact -1.0 mm (desk_lamp↔mug_desk) across 246 contact pairs",
+   "evidence": "deepest contact -1.0 mm (desk_lamp↔mug_desk) across 244 contact pairs",
    "sev": "P2",
    "detail": null
   },
@@ -407,7 +405,7 @@
   {
    "gate": "G3 stacks stay put over 3 s (rel drift < 5 mm)",
    "status": "PASS",
-   "evidence": "11 dynamic-on-dynamic resting pairs; max relative drift 0.00 mm",
+   "evidence": "12 dynamic-on-dynamic resting pairs; max relative drift 0.00 mm",
    "sev": "P1",
    "detail": null
   },
@@ -421,7 +419,7 @@
   {
    "gate": "G5 nudged stacks re-settle (< 50 mm, < 5 deg, asleep)",
    "status": "PASS",
-   "evidence": "8 stacks nudged: max shift 0.0 mm (cereal_box), max tilt 0.04 deg, 8/8 asleep",
+   "evidence": "8 stacks nudged: max shift 0.0 mm (cereal_box), max tilt 0.01 deg, 8/8 asleep",
    "sev": "P2",
    "detail": null
   },
@@ -442,14 +440,14 @@
   {
    "gate": "H1 forward room transitions drivable (5 doorways / open plan)",
    "status": "PASS",
-   "evidence": "5/5 ok — living->hallway (cased opening z=0.7, x -0.9..0.15): LIVING ROOM -> HALLWAY (1.613 m); hallway->bedroom (door x=-1.4, z 2.7..3.58): HALLWAY -> BEDROOM (1.438 m); hallway->bathroom (door x=0.6, z 1.0..1.88): HALLWAY -> BATHROOM (1.375 m); kitchen->study (door z=0.7, x 3.62..4.5): KITCHEN / DINING -> STUDY (1.602 m); living->kitchen (open plan, z=0): LIVING ROOM -> KITCHEN / DINING (1.606 m)",
+   "evidence": "5/5 ok — living->hallway (cased opening z=0.7, x -0.9..0.15): LIVING ROOM -> HALLWAY (1.604 m); hallway->bedroom (door x=-1.4, z 2.7..3.58): HALLWAY -> BEDROOM (1.438 m); hallway->bathroom (door x=0.6, z 1.0..1.88): HALLWAY -> BATHROOM (1.372 m); kitchen->study (door z=0.7, x 3.62..4.5): KITCHEN / DINING -> STUDY (1.611 m); living->kitchen (open plan, z=0): LIVING ROOM -> KITCHEN / DINING (1.607 m)",
    "sev": "P1",
    "detail": null
   },
   {
    "gate": "H2 reverse room transitions drivable (3)",
    "status": "PASS",
-   "evidence": "3/3 ok — hallway->living (cased opening): HALLWAY -> LIVING ROOM (1.601 m); bathroom->hallway (door x=0.6): BATHROOM -> HALLWAY (1.596 m); study->kitchen (door z=0.7): STUDY -> KITCHEN / DINING (1.598 m)",
+   "evidence": "3/3 ok — hallway->living (cased opening): HALLWAY -> LIVING ROOM (1.604 m); bathroom->hallway (door x=0.6): BATHROOM -> HALLWAY (1.6 m); study->kitchen (door z=0.7): STUDY -> KITCHEN / DINING (1.612 m)",
    "sev": "P1",
    "detail": null
   }
@@ -466,15 +464,15 @@
   "dt": 0.01666666753590107,
   "stats": {
    "bodies": 203,
-   "colliders": 374,
+   "colliders": 384,
    "dynamic": 177,
    "objects": 201,
-   "steps": 416
+   "steps": 420
   },
   "impulseJoints": 0,
   "rapierVersion": "0.21.0",
   "bodies": 203,
-  "colliders": 374
+  "colliders": 384
  },
  "massTable": [
   {
@@ -2140,17 +2138,6 @@
    ]
   },
   {
-   "a": "desk_chair",
-   "b": "drapes",
-   "d": -2.9802322387695312e-8,
-   "dyn": false,
-   "normal": [
-    0,
-    1,
-    0
-   ]
-  },
-  {
    "a": "floor_wood",
    "b": "coat_rack",
    "d": -2.2351741790771484e-8,
@@ -2240,7 +2227,40 @@
   },
   {
    "a": "floor_tile",
+   "b": "chair_4",
+   "d": 0,
+   "dyn": false,
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "a": "floor_tile",
+   "b": "chair_3",
+   "d": 0,
+   "dyn": false,
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "a": "floor_tile",
    "b": "trash_bin",
+   "d": 0,
+   "dyn": false,
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "a": "floor_tile",
+   "b": "chair_2",
    "d": 0,
    "dyn": false,
    "normal": [
@@ -2257,6 +2277,17 @@
    "normal": [
     0,
     0.9999999403953552,
+    0
+   ]
+  },
+  {
+   "a": "floor_tile",
+   "b": "chair_1",
+   "d": 0,
+   "dyn": false,
+   "normal": [
+    0,
+    1,
     0
    ]
   },
@@ -2317,62 +2348,29 @@
   },
   {
    "a": "floor_wood",
+   "b": "chair_4",
+   "d": 7.450580596923828e-9,
+   "dyn": false,
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "a": "floor_wood",
+   "b": "chair_3",
+   "d": 7.450580596923828e-9,
+   "dyn": false,
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "a": "floor_wood",
    "b": "bookshelf",
-   "d": 7.450580596923828e-9,
-   "dyn": false,
-   "normal": [
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "a": "floor_wood",
-   "b": "cable_tv",
-   "d": 7.450580596923828e-9,
-   "dyn": false,
-   "normal": [
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "a": "floor_wood",
-   "b": "laundry_basket",
-   "d": 7.450580596923828e-9,
-   "dyn": false,
-   "normal": [
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "a": "floor_wood",
-   "b": "wardrobe",
-   "d": 7.450580596923828e-9,
-   "dyn": false,
-   "normal": [
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "a": "floor_wood",
-   "b": "nightstand",
-   "d": 7.450580596923828e-9,
-   "dyn": false,
-   "normal": [
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "a": "floor_wood",
-   "b": "bed",
    "d": 7.450580596923828e-9,
    "dyn": false,
    "normal": [
@@ -2394,7 +2392,7 @@
   },
   {
    "a": "floor_wood",
-   "b": "fridge",
+   "b": "bed",
    "d": 7.450580596923828e-9,
    "dyn": false,
    "normal": [
@@ -2421,7 +2419,7 @@
     -2.755
    ],
    "moved": 0,
-   "robotMoved": 0.0959,
+   "robotMoved": 0.0958,
    "rotDeg": 0,
    "maxRobotY": 0,
    "minContact": 0.149,
@@ -2449,7 +2447,7 @@
     2.571
    ],
    "moved": 0,
-   "robotMoved": 0.2168,
+   "robotMoved": 0.215,
    "rotDeg": 0,
    "maxRobotY": 0,
    "minContact": 0.095,
@@ -2504,8 +2502,8 @@
     0.93,
     -3.2
    ],
-   "moved": 0.0001,
-   "robotMoved": 0.1896,
+   "moved": 0,
+   "robotMoved": 0.1874,
    "rotDeg": 0,
    "maxRobotY": 0,
    "minContact": 0.175,
@@ -2532,8 +2530,8 @@
     0.93,
     -0.6
    ],
-   "moved": 0.0002,
-   "robotMoved": 0.677,
+   "moved": 0.0006,
+   "robotMoved": 0.6717,
    "rotDeg": 0,
    "maxRobotY": 0,
    "minContact": 0.175,
@@ -2561,7 +2559,7 @@
     -0.8
    ],
    "moved": 0.0003,
-   "robotMoved": 1.1135,
+   "robotMoved": 1.1092,
    "rotDeg": 0,
    "maxRobotY": 0,
    "minContact": 0,
@@ -2612,12 +2610,12 @@
     -1.75
    ],
    "end": [
-    -4.551,
+    -4.552,
     0.405,
     -1.75
    ],
-   "moved": 0.0013,
-   "robotMoved": 0.3627,
+   "moved": 0.0016,
+   "robotMoved": 0.3682,
    "rotDeg": 0,
    "maxRobotY": 0,
    "minContact": 0.175,
@@ -2636,17 +2634,17 @@
    "mass": 5.5,
    "start": [
     1.72,
-    0.442,
-    -1.55
+    0.491,
+    -1.565
    ],
    "end": [
-    0.787,
-    0.354,
-    -1.518
+    0.904,
+    0.491,
+    -1.596
    ],
-   "moved": 0.9337,
-   "robotMoved": 0.7745,
-   "rotDeg": 67.51,
+   "moved": 0.8161,
+   "robotMoved": 1.0533,
+   "rotDeg": 12.09,
    "maxRobotY": 0,
    "minContact": 0,
    "maxSpeed": 0.55,
@@ -2654,7 +2652,7 @@
    "finalInside": false,
    "placement": {
     "px": 2.22,
-    "pz": -1.55,
+    "pz": -1.57,
     "how": "teleportNear"
    }
   },
@@ -2668,15 +2666,15 @@
     1.05
    ],
    "end": [
-    5.15,
+    5.148,
     0.181,
-    0.976
+    0.975
    ],
-   "moved": 0.0893,
-   "robotMoved": 0.4781,
-   "rotDeg": 0.7,
+   "moved": 0.0891,
+   "robotMoved": 0.4783,
+   "rotDeg": 1.05,
    "maxRobotY": 0,
-   "minContact": 0.032,
+   "minContact": 0.031,
    "maxSpeed": 0.55,
    "contact": true,
    "finalInside": true,
@@ -2696,13 +2694,13 @@
     1.05
    ],
    "end": [
-    5.149,
+    5.158,
     0.511,
-    0.956
+    0.934
    ],
-   "moved": 0.106,
-   "robotMoved": 0.4782,
-   "rotDeg": 4.19,
+   "moved": 0.1292,
+   "robotMoved": 0.4785,
+   "rotDeg": 4.9,
    "maxRobotY": 0,
    "minContact": 0.07,
    "maxSpeed": 0.55,
@@ -2724,14 +2722,14 @@
     -3.3
    ],
    "end": [
-    1.437,
+    1.436,
     0.252,
     -3.57
    ],
-   "moved": 0.2927,
-   "robotMoved": 0.4527,
-   "rotDeg": 4.64,
-   "maxRobotY": 0.001,
+   "moved": 0.293,
+   "robotMoved": 0.4714,
+   "rotDeg": 7.91,
+   "maxRobotY": 0,
    "minContact": 0,
    "maxSpeed": 0.55,
    "contact": true,
@@ -2752,14 +2750,14 @@
     1.85
    ],
    "end": [
-    -2.977,
+    -2.961,
     0.235,
-    1.834
+    1.839
    ],
-   "moved": 0.7774,
-   "robotMoved": 0.9126,
-   "rotDeg": 0.61,
-   "maxRobotY": 0,
+   "moved": 0.761,
+   "robotMoved": 0.8961,
+   "rotDeg": 0.2,
+   "maxRobotY": 0.001,
    "minContact": 0,
    "maxSpeed": 0.55,
    "contact": true,
@@ -2785,7 +2783,7 @@
     -1.55
    ],
    "moved": 0,
-   "robotMoved": 1.1365,
+   "robotMoved": 1.1274,
    "rotDeg": 0,
    "maxRobotY": 0.012,
    "minContact": 0,
@@ -2825,8 +2823,8 @@
    "boost": false,
    "moving": false,
    "wheels": [
-    -565.8248214618052,
-    -565.8248214618052
+    -567.7546439613068,
+    -567.7546439613068
    ],
    "pushes": 0
   },
@@ -2868,21 +2866,21 @@
   "mug": {
    "near": true,
    "pos": [
-    -2.878607988357544,
-    0.5154008269309998,
-    -1.7069447040557861
+    -2.8785126209259033,
+    0.5153814554214478,
+    -1.7068461179733276
    ],
    "mass": 0.32,
-   "preGrabY": 0.5154008269309998,
+   "preGrabY": 0.5153814554214478,
    "robot": [
-    -2.838184356689453,
-    0.011954775184276512,
-    -1.6900871992111206
+    -2.837669610977173,
+    0.011999440789222715,
+    -1.6904881000518799
    ],
    "shoulder": [
-    -2.859,
+    -2.855,
     0.26,
-    -1.788
+    -1.789
    ],
    "approach": {
     "from": [
@@ -2895,9 +2893,9 @@
      0.012,
      -1.69
     ],
-    "moved": 0.457
+    "moved": 0.456
    },
-   "distance": 0.26861304225484084,
+   "distance": 0.26925407526708056,
    "canReach": true,
    "grab": {
     "ok": true,
@@ -2908,10 +2906,10 @@
   "jointsWhileHeld": 1,
   "lift": {
    "preGrabY": 0.515,
-   "carriedY": 0.498,
-   "aimUpY": 0.585,
-   "lifted": 0.087,
-   "totalLift": 0.07,
+   "carriedY": 0.502,
+   "aimUpY": 0.551,
+   "lifted": 0.049,
+   "totalLift": 0.035,
    "aimPoint": [
     -3.331,
     0.54,
@@ -2919,12 +2917,12 @@
    ],
    "carry": {
     "robotMoved": 0.64,
-    "mugMoved": 0.669,
+    "mugMoved": 0.668,
     "stillHeld": "mug_white",
     "heldName": "mug_white",
-    "carriedY": 0.51
+    "carriedY": 0.516
    },
-   "landedY": 0.057,
+   "landedY": 0.194,
    "landedFinite": true,
    "heldAfterRelease": null
   },
@@ -2933,7 +2931,7 @@
    "canReachTop": false,
    "robot": [
     2.749997615814209,
-    -0.000020923614501955345,
+    -0.000020938515663149193,
     -0.8000074625015259
    ]
   },
@@ -2955,7 +2953,7 @@
  },
  "stability": {
   "n": 177,
-  "stacks": 11,
+  "stacks": 12,
   "maxDrift": 0,
   "driftName": null,
   "maxRelDrift": 0,
@@ -2968,17 +2966,17 @@
   "n": 8,
   "maxShift": 0.00004800272565553517,
   "worst": "cereal_box",
-  "maxTilt": 0.0006882955964813559,
+  "maxTilt": 0.00025303734805802994,
   "asleep": 8,
   "picked": [
    "study_box_2 on study_box_1",
    "book_stack_1 on coffee_table",
    "laptop on coffee_table",
+   "basket_clothes on laundry_basket",
    "shirt_chair_2 on chair_2",
    "cereal_box on fridge",
    "notebook on desk",
-   "sofa_throw on sofa",
-   "book_dining on dining_table"
+   "sofa_throw on sofa"
   ]
  },
  "tunnel": {
@@ -2999,15 +2997,15 @@
     "side": "north (z-)",
     "r0": [
      -3,
-     -4.708766937477904e-8,
+     -0.000003250837326052025,
      -3.440000057220459
     ],
     "r1": [
-     -3.0000241423267653,
-     1.6311088868459223e-8,
-     -3.5649002037825994
+     -3.0000259805834695,
+     0.00009998722322052123,
+     -3.5649002576392377
     ],
-    "moved": 0.12490014889541207,
+    "moved": 0.12490020312089888,
     "walls": [
      0,
      1.350000023841858,
@@ -3019,15 +3017,15 @@
     "side": "south (z+)",
     "r0": [
      -3,
-     -0.0000060969591140769275,
+     -0.000006111860275270775,
      3
     ],
     "r1": [
-     -2.9999827670174284,
-     0.00041449460549086714,
-     3.0927196608972736
+     -2.9999814138773218,
+     0.000026645726902640998,
+     3.0656263397540897
     ],
-    "moved": 0.09271966249874453,
+    "moved": 0.06562634238598988,
     "walls": [
      0,
      1.350000023841858,
@@ -3039,15 +3037,15 @@
     "side": "west (x-)",
     "r0": [
      -4.900000095367432,
-     -0.0000018054246902488025,
+     -0.0000018501281738303454,
      -1
     ],
     "r1": [
-     -5.040094526317262,
-     0.00009999947926442321,
-     -1.0000225503625444
+     -5.038595809943217,
+     -2.7391652113184506e-8,
+     -1.0001018235204011
     ],
-    "moved": 0.14009443276474456,
+    "moved": 0.13859575197964025,
     "walls": [
      0,
      1.350000023841858,
@@ -3059,15 +3057,15 @@
     "side": "east (x+)",
     "r0": [
      4.900000095367432,
-     -0.00001982092857361062,
+     -0.000019791126251222924,
      -1
     ],
     "r1": [
      5.36489989032998,
-     0.0000015622655405445052,
-     -1.0000022663974548
+     0.00009996964526862162,
+     -0.9999293684959412
     ],
-    "moved": 0.46489979496807254,
+    "moved": 0.46489980032801553,
     "walls": [
      0,
      1.350000023841858,
@@ -3108,8 +3106,8 @@
     "boost": false,
     "moving": false,
     "wheels": [
-     -563.7493139325849,
-     -563.7493139325849
+     -565.9433882646332,
+     -565.9433882646332
     ],
     "pushes": 0
    },
@@ -3132,8 +3130,8 @@
   "bbox": {
    "min": [
     -3.767,
-    -0.0053,
-    -1.6421
+    -0.0128,
+    -1.6518
    ],
    "max": [
     -3.433,
@@ -3142,8 +3140,8 @@
    ],
    "size": [
     0.334,
-    0.3953,
-    0.5951
+    0.4028,
+    0.6048
    ]
   },
   "baseDia": 0.31,
@@ -3175,8 +3173,8 @@
    "boost": false,
    "moving": false,
    "wheels": [
-    -565.8248214618052,
-    -565.8248214618052
+    -567.7546439613068,
+    -567.7546439613068
    ],
    "pushes": 0
   }
@@ -3188,11 +3186,11 @@
    "room0": "LIVING ROOM",
    "room1": "HALLWAY",
    "expect": "HALLWAY",
-   "moved": 1.613,
+   "moved": 1.604,
    "end": [
     -0.4,
     0,
-    1.713
+    1.704
    ],
    "ok": true
   },
@@ -3204,7 +3202,7 @@
    "expect": "BEDROOM",
    "moved": 1.438,
    "end": [
-    -2.325,
+    -2.326,
     0,
     3.288
    ],
@@ -3216,11 +3214,11 @@
    "room0": "HALLWAY",
    "room1": "BATHROOM",
    "expect": "BATHROOM",
-   "moved": 1.375,
+   "moved": 1.372,
    "end": [
-    1.625,
+    1.621,
     0,
-    1.424
+    1.428
    ],
    "ok": true
   },
@@ -3230,11 +3228,11 @@
    "room0": "KITCHEN / DINING",
    "room1": "STUDY",
    "expect": "STUDY",
-   "moved": 1.602,
+   "moved": 1.611,
    "end": [
     4.05,
     0,
-    1.852
+    1.861
    ],
    "ok": true
   },
@@ -3244,9 +3242,9 @@
    "room0": "LIVING ROOM",
    "room1": "KITCHEN / DINING",
    "expect": "KITCHEN / DINING",
-   "moved": 1.606,
+   "moved": 1.607,
    "end": [
-    1.106,
+    1.107,
     0,
     0
    ],
@@ -3258,11 +3256,11 @@
    "room0": "HALLWAY",
    "room1": "LIVING ROOM",
    "expect": "LIVING ROOM",
-   "moved": 1.601,
+   "moved": 1.604,
    "end": [
     -0.4,
     0,
-    -0.501
+    -0.504
    ],
    "ok": true
   },
@@ -3272,9 +3270,9 @@
    "room0": "BATHROOM",
    "room1": "HALLWAY",
    "expect": "HALLWAY",
-   "moved": 1.596,
+   "moved": 1.6,
    "end": [
-    -0.746,
+    -0.75,
     0,
     1.4
    ],
@@ -3286,11 +3284,11 @@
    "room0": "STUDY",
    "room1": "KITCHEN / DINING",
    "expect": "KITCHEN / DINING",
-   "moved": 1.598,
+   "moved": 1.612,
    "end": [
     4.05,
     0,
-    -0.498
+    -0.512
    ],
    "ok": true
   }

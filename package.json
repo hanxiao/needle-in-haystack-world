@@ -4,10 +4,15 @@
   "version": "0.1.0",
   "type": "module",
   "description": "A messy 3D apartment you explore as a small robot with 360° vision and an arm. three.js + Rapier.",
+  "bin": {
+    "needle-in-haystack-world": "./agent/cli.mjs"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "serve": "node tools/serve.mjs",
+    "agent:serve": "node agent/cli.mjs serve",
+    "agent:run": "node agent/cli.mjs run",
     "shot": "node tools/shot.mjs",
     "qa": "node qa/run.mjs",
     "deploy": "node tools/deploy.mjs"
